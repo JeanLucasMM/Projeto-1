@@ -10,6 +10,8 @@
     .sb-nav83__link { width:40px; height:40px; min-height:40px; flex:0 0 40px; margin:0; padding:0; position:relative; border:0; border-radius:12px; background:transparent; display:flex; justify-content:center; align-items:center; color:#987959; cursor:pointer; text-decoration:none; transition:color .18s ease,background .18s ease,transform .18s ease; }
     .sb-nav83__link svg { width:21px; height:21px; flex:0 0 21px; stroke-width:2.05; transition:transform .18s ease; }
     .sb-nav83__link:hover svg { transform:scale(1.055); }
+    /* Configurações: a engrenagem precisa ter o mesmo peso visual dos ícones mascarados do menu. */
+    .sb-nav83__link--settings svg { width:22px; height:22px; flex-basis:22px; stroke-width:2.6; }
     /* Ícones PNG padronizados em dimensões, traço e proporção visual. A máscara acompanha currentColor. */
     .sb-nav83__image-icon {
         --sb-icon-shift-y: 0px;
@@ -100,7 +102,7 @@
     </nav>
     <div class="sb-nav83__footer ">
         {{-- Atalho de configurações preservado do menu anterior. --}}
-        <a href="#" aria-label="Configurações" title="Configurações" class="sb-nav83__link">
+        <a href="#" aria-label="Configurações" title="Configurações" class="sb-nav83__link sb-nav83__link--settings">
             <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M10.3 4.3c.4-1.7 3-1.7 3.4 0a1.8 1.8 0 0 0 2.5 1c1.6-.9 3.4.9 2.4 2.4a1.8 1.8 0 0 0 1.1 2.6c1.7.4 1.7 3 0 3.4a1.8 1.8 0 0 0-1.1 2.5c1 1.6-.8 3.3-2.4 2.4a1.8 1.8 0 0 0-2.5 1c-.4 1.8-3 1.8-3.4 0a1.8 1.8 0 0 0-2.5-1c-1.6.9-3.4-.8-2.4-2.4a1.8 1.8 0 0 0-1.1-2.5c-1.7-.4-1.7-3 0-3.4a1.8 1.8 0 0 0 1.1-2.6c-1-1.5.8-3.3 2.4-2.4a1.8 1.8 0 0 0 2.5-1Z"/><circle cx="12" cy="12" r="3"/></svg>
             <span class="sb-nav83__tooltip">Configurações</span>
         </a>

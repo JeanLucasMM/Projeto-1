@@ -2222,6 +2222,14 @@
         .sb-create-abilities-heading>div:first-child{display:flex;flex-direction:column;gap:4px}
         .sb-create-abilities-heading strong{color:#682c23;font:750 17px/1.2 Georgia,serif}
         .sb-create-abilities-heading span{color:#99765d;font:600 10px/1.3 system-ui,sans-serif}
+        .sb-create-ability-guidance{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:8px 10px;margin:0 0 10px;border:1px solid #e6d1ba;border-radius:9px;background:#fbf5ed;color:#774734;font:700 10px/1.4 system-ui,sans-serif}
+        .sb-create-ability-guidance>span{display:inline-flex;align-items:center;flex-wrap:wrap;gap:7px;min-width:0;flex:1}
+        .sb-create-ability-guidance small{font-size:10px;font-weight:500;color:#906f58}
+        .sb-create-ability-next-action{margin-left:auto;padding:7px 10px;border:1px solid #cfae8d;background:#f1dfcc;border-radius:7px;color:#6b251d;font:800 10px/1 system-ui,sans-serif;cursor:pointer}
+        .sb-create-ability-next-action:hover{background:#e7ceb5}
+        .sb-create-class-summary.is-invalid{border-color:#bf6655!important}
+        .sb-forge-class-error{color:#9e3025!important;font-weight:750}
+        .sb-create-add-class:disabled{opacity:.48;cursor:not-allowed}
         .sb-create-ability-modes{display:flex;gap:6px;flex-wrap:wrap}
         .sb-create-ability-modes button{border:1px solid #dfc6ac;border-radius:8px;background:#fbf0e3;padding:9px 10px;white-space:nowrap;color:#784333;font:800 10px/1 system-ui,sans-serif;cursor:pointer}
         .sb-create-ability-modes button.is-active{background:#eee0cd;border-color:#be8f6a;color:#69281d}
@@ -2525,7 +2533,734 @@
         .sb-create-training-inline-row button{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:7px;color:#9b5946;background:#f5e5d5;font-size:18px}
         @media(max-width:870px){.sb-create-view[data-create-tab="classes"] .sb-create-class-list{grid-template-columns:1fr}.sb-create-class-card{max-width:740px}.sb-create-class-proficiency{max-width:740px}.sb-create-class-summary{max-width:740px}}
         @media(max-width:600px){.sb-create-ability-table{min-width:565px}.sb-create-class-fields{grid-template-columns:minmax(0,1fr) 82px}.sb-create-class-fields label:nth-child(2){grid-column:1/-1;grid-row:2}.sb-create-class-top{padding:10px}.sb-create-class-fields{padding:12px}.sb-create-class-options{margin-inline:12px}.sb-create-training-inline-row{flex-wrap:wrap}.sb-create-training-inline-row select{width:100%;max-width:none;flex:1}.sb-create-class-proficiency-copy{min-width:0}}
-    </style>
+        /* V66.2.266 — Classes e nível: configuração em duas áreas, visão geral compacta. */
+        .sb-create-classes-workspace{width:100%;max-width:960px;margin-inline:auto}
+        .sb-create-view[data-create-tab="classes"] .sb-create-class-list{max-width:none;width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+        .sb-create-classes-workspace .sb-create-class-card,
+        .sb-create-classes-workspace .sb-create-class-card:only-child{max-width:none;width:100%;grid-column:auto}
+        .sb-create-classes-workspace .sb-create-class-top{padding:11px 15px}
+        .sb-create-classes-workspace .sb-create-class-top-actions{gap:14px}
+        .sb-create-classes-workspace .sb-create-class-top-actions button{font-size:10px}
+        .sb-create-class-card-body{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(280px,1fr);align-items:stretch;min-width:0}
+        .sb-create-class-primary{min-width:0;padding:15px 16px 18px}
+        .sb-create-class-secondary{min-width:0;padding:15px 16px 16px;background:linear-gradient(135deg,#fcf4e9,#f7ecdf);border-left:1px solid #ead7c4}
+        .sb-create-class-group-label{display:block;margin-bottom:12px;font:850 9px/1.15 system-ui,sans-serif;letter-spacing:.11em;text-transform:uppercase;color:#986d4f}
+        .sb-create-classes-workspace .sb-create-class-fields{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.95fr) 76px;gap:9px;padding:0}
+        .sb-create-classes-workspace .sb-create-field>span{font-size:9px}
+        .sb-create-classes-workspace .sb-create-class-options{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:flex-start;gap:12px;margin:0;padding:0;border-top:0}
+        .sb-create-classes-workspace .sb-create-class-options .sb-create-field{width:108px;flex:none}
+        .sb-create-classes-workspace .sb-create-caster-choice{min-height:36px;align-items:center;margin-bottom:0;white-space:nowrap}
+        .sb-create-classes-workspace .sb-create-class-caster{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0 0;padding:10px;background:#f3e4d3;border:1px solid #e6cbb1;border-radius:9px}
+        .sb-create-classes-workspace .sb-create-class-caster>p{margin-top:1px}
+        .sb-create-classes-workspace .sb-create-add-class{margin:12px 0 0;min-height:35px;padding:9px 12px}
+        .sb-create-class-overview{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:12px;margin-top:12px}
+        .sb-create-classes-workspace .sb-create-class-summary,
+        .sb-create-classes-workspace .sb-create-class-proficiency{display:flex;min-width:0;max-width:none;min-height:77px;margin:0;padding:13px 15px;border:1px solid #e2cbb3;border-radius:11px;background:#f8eddf}
+        .sb-create-classes-workspace .sb-create-class-summary{flex-wrap:wrap;align-content:center;align-items:center;column-gap:12px;row-gap:3px}
+        .sb-create-classes-workspace .sb-create-class-summary>span:first-child{font-size:9px;letter-spacing:.08em;flex-basis:100%}
+        .sb-create-classes-workspace .sb-create-class-summary>.sb-create-class-summary-value{display:flex;flex-direction:row;align-items:baseline;gap:5px;padding:0;border:0}
+        .sb-create-class-summary-value strong{color:#63271e;font:800 25px/1 Georgia,serif}
+        .sb-create-class-summary-value span{color:#9a785d;font:750 12px Georgia,serif}
+        .sb-create-classes-workspace .sb-create-class-summary>small{flex:1;margin:0;color:#94735e;font:600 10px/1.3 system-ui,sans-serif}
+        .sb-create-classes-workspace .sb-create-class-proficiency{justify-content:space-between;align-items:center;gap:13px;background:#fffaf3}
+        .sb-create-classes-workspace .sb-create-class-proficiency-copy{display:grid;grid-template-columns:auto auto;align-items:baseline;justify-content:start;gap:3px 9px;flex:1;min-width:0}
+        .sb-create-classes-workspace .sb-create-class-proficiency-copy>span{font-size:9px;grid-column:1/-1;text-transform:uppercase}
+        .sb-create-classes-workspace .sb-create-class-proficiency-copy>strong{font:800 24px/1 Georgia,serif}
+        .sb-create-classes-workspace .sb-create-class-proficiency-copy>small{color:#96755d;font-size:10px}
+        .sb-create-class-proficiency-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:9px}
+        .sb-create-class-proficiency-controls .sb-create-prof-custom-switch{white-space:nowrap}
+        .sb-create-class-proficiency-controls .sb-create-prof-custom-field{flex-direction:row;align-items:center;gap:6px}
+        .sb-create-class-proficiency-controls .sb-create-prof-custom-field input{width:62px;min-height:32px;padding:5px 7px}
+        @media(max-width:900px){
+            .sb-create-class-card-body{grid-template-columns:minmax(0,1fr)}
+            .sb-create-class-secondary{border-left:0;border-top:1px solid #ead7c4}
+            .sb-create-classes-workspace .sb-create-class-summary>small{flex:1}
+        }
+        @media(max-width:610px){
+            .sb-create-classes-workspace .sb-create-class-fields{grid-template-columns:minmax(0,1fr) 84px;gap:9px}
+            .sb-create-classes-workspace .sb-create-class-fields label:first-child{grid-column:1/-1}
+            .sb-create-classes-workspace .sb-create-class-fields label:nth-child(2){grid-column:1;grid-row:auto}
+            .sb-create-class-overview{grid-template-columns:minmax(0,1fr)}
+            .sb-create-classes-workspace .sb-create-class-top{padding:11px}
+            .sb-create-class-primary,.sb-create-class-secondary{padding:12px}
+            .sb-create-classes-workspace .sb-create-class-caster{grid-template-columns:1fr}
+            .sb-create-classes-workspace .sb-create-class-proficiency{flex-wrap:wrap}
+        }
+
+        /* FORJA V268 — escolhas de classe refinadas e talentos por fonte */
+        .sb-create-classes-workspace .sb-create-class-seal{display:none}
+        .sb-create-classes-workspace .sb-create-class-identity{gap:0}
+        .sb-create-classes-workspace .sb-create-class-top{background:linear-gradient(110deg,#f5e8d7,#f2e3d1);border-bottom:1px solid #ddc1a5}
+        .sb-create-classes-workspace .sb-create-class-identity strong{font-size:17px;letter-spacing:-.01em}
+        .sb-create-classes-workspace .sb-create-class-fields input,
+        .sb-create-classes-workspace .sb-create-class-options select,
+        .sb-create-classes-workspace .sb-create-class-caster select{
+            min-height:39px;border:1px solid #d8b99e;border-radius:9px;background:#fffdfa;
+            padding:9px 11px;color:#5b3027;box-shadow:0 1px 3px rgba(75,40,22,.045), inset 0 1px rgba(255,255,255,.7);
+            transition:border-color .16s ease,box-shadow .16s ease,background .16s ease;
+        }
+        .sb-create-classes-workspace .sb-create-class-fields input:hover,
+        .sb-create-classes-workspace .sb-create-class-options select:hover,
+        .sb-create-classes-workspace .sb-create-class-caster select:hover{border-color:#b98f6e;background:#fffefb}
+        .sb-create-classes-workspace .sb-create-class-fields input:focus,
+        .sb-create-classes-workspace .sb-create-class-options select:focus,
+        .sb-create-classes-workspace .sb-create-class-caster select:focus{
+            outline:none;border-color:#995c40;box-shadow:0 0 0 3px rgba(153,92,64,.1);background:#fffefa
+        }
+        .sb-create-classes-workspace .sb-create-caster-choice{border:1px solid #ddc3aa;border-radius:9px;padding:7px 11px;background:#fffaf3;transition:background .16s,border-color .16s}
+        .sb-create-classes-workspace .sb-create-caster-choice:hover{border-color:#b88b69;background:#f7e9da}
+        .sb-create-classes-workspace .sb-create-caster-choice.is-on{border-color:#aa7956;background:#f2dfca}
+        .sb-create-feats-editor{display:flex;flex-direction:column;gap:10px}
+        .sb-create-feats-help{margin:0 0 2px;color:#87644c;font:600 11px/1.5 system-ui,sans-serif}
+        .sb-create-feats-editor .sb-create-feat-card{background:#fffdfa}
+        .sb-create-feat-grid{display:grid;grid-template-columns:minmax(140px,.65fr) minmax(0,1.35fr);gap:10px}
+        .sb-create-feat-card .sb-create-field select{min-height:36px;width:100%;border:1px solid #e0c6ad;border-radius:8px;background:#fffaf3;color:#633123;padding:7px 9px}
+        .sb-create-feat-card .sb-create-field select:focus-visible{outline:2px solid #a16b4b;outline-offset:1px}
+        .sb-create-feat-add{display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;min-height:36px;
+            padding:7px 13px;border:1px solid #caa888;border-radius:8px;background:#f6e7d6;color:#6f2e21;
+            font:800 11px system-ui,sans-serif;transition:background .16s,border-color .16s}
+        .sb-create-feat-add:hover{background:#efdbbf;border-color:#ab815e}
+        @media(max-width:560px){.sb-create-feat-grid{grid-template-columns:minmax(0,1fr)}}
+
+        /* V66.2.269 — índice enxuto, sem esconder a navegação quando a lista cresce. */
+        /* O viewport rolável do app é <main>, não html/body (layouts/app.blade.php).
+           A página continua rolando normalmente; ocultamos somente sua barra visual. */
+        main:has(.characters-index-v2){scrollbar-width:none;-ms-overflow-style:none}
+        main:has(.characters-index-v2)::-webkit-scrollbar{display:none;width:0;height:0}
+        main:has(.characters-index-v2)::-webkit-scrollbar-thumb{background:transparent}
+        .characters-index-v2 .character-vault-head{max-width:1280px;margin-bottom:20px;padding:0 0 15px}
+        .characters-index-v2 .character-vault-head__title{font-size:clamp(26px,2.35vw,33px);letter-spacing:-.03em}
+        .characters-index-v2 .character-vault-head__stroke{width:49px;height:2px;margin-top:9px}
+        .characters-index-v2 .character-vault-action{min-height:37px;border-radius:9px;padding:0 13px;font:750 11px/1.1 system-ui,sans-serif}
+        .characters-index-v2 .character-vault-action svg{width:15px;height:15px;flex-basis:15px}
+        .characters-index-v2 .character-vault-action--primary{border-color:#6c251b;background:#6c251b;box-shadow:inset 0 1px rgba(255,255,255,.14)}
+        .characters-index-v2 .character-vault-settings{background:#f9f1e6;border-color:#dcc5aa;color:#7a4c37}
+        .characters-index-v2 .character-vault-settings[aria-expanded="true"]{background:#ecd9c3;border-color:#bc9575;color:#602b20}
+        .character-vault-view-wrap{position:relative}
+        .character-vault-view-menu{position:absolute;top:calc(100% + 9px);right:0;z-index:100;width:min(310px,calc(100vw - 28px));
+            padding:12px;border:1px solid #d9b99c;border-radius:12px;background:#fffaf2;
+            box-shadow:0 16px 40px rgba(68,35,24,.18),inset 0 1px rgba(255,255,255,.88)}
+        .character-vault-view-menu::before{content:'';position:absolute;right:17px;top:-6px;width:10px;height:10px;transform:rotate(45deg);background:#fffaf2;border-top:1px solid #d9b99c;border-left:1px solid #d9b99c}
+        .character-vault-view-menu-title{padding:2px 3px 9px;color:#885c41;font:800 10px/1.2 system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase}
+        .character-vault-view-choice{display:flex;align-items:center;gap:10px;width:100%;min-height:62px;margin:0 0 6px;padding:9px;
+            border:1px solid transparent;border-radius:9px;background:transparent;color:#643326;text-align:left;cursor:pointer;transition:background .16s,border-color .16s}
+        .character-vault-view-choice:hover{background:#f7ebde;border-color:#e8d2be}
+        .character-vault-view-choice.is-selected{background:#f2e3d2;border-color:#d4b28f}
+        .character-vault-view-choice-icon{flex:none;display:grid;place-items:center;width:37px;height:37px;border:1px solid #e4cfb9;border-radius:8px;background:#fffbf6;color:#8c6248}
+        .character-vault-view-choice-icon svg{width:22px;height:22px}
+        .character-vault-view-choice-copy{flex:1;min-width:0;display:grid;gap:3px}
+        .character-vault-view-choice-copy strong{color:#5d251b;font:760 14px/1.2 Georgia,serif}
+        .character-vault-view-choice-copy small{color:#92745e;font:600 10px/1.4 system-ui,sans-serif}
+        .character-vault-view-check{flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;color:transparent;font:900 13px system-ui,sans-serif}
+        .character-vault-view-choice.is-selected .character-vault-view-check{color:#fffaf2;background:#79372a}
+        .character-vault-view-menu>p{margin:7px 3px 0;color:#9a7b61;font:600 9px/1.4 system-ui,sans-serif}
+        .character-vault-menu-enter{transition:opacity .17s ease,transform .17s ease}
+        .character-vault-menu-enter-start{opacity:0;transform:translateY(-5px)}
+        .character-vault-menu-leave{transition:opacity .12s ease,transform .12s ease}
+        .character-vault-menu-leave-end{opacity:0;transform:translateY(-4px)}
+
+        /* Dois modos distintos no mesmo card: nenhuma cópia de regras ou consulta ao banco. */
+        .character-roster-compact{display:none}
+        .characters-index-v2.is-compact .character-roster-grid{width:100%;max-width:1290px;margin:0 auto;
+            grid-template-columns:repeat(auto-fit,minmax(min(100%,365px),1fr));gap:16px;align-items:stretch;justify-items:stretch}
+        .characters-index-v2.is-compact .character-roster-grid>.character-roster-card{display:block;max-width:none;
+            width:100%;height:142px;min-height:142px;overflow:hidden;border-radius:13px}
+        .characters-index-v2.is-compact .character-roster-card::after{display:none!important}
+        .characters-index-v2.is-compact .character-roster-card>.character-roster-portrait,
+        .characters-index-v2.is-compact .character-roster-card>.character-roster-body{display:none!important}
+        .characters-index-v2.is-compact .character-roster-compact{display:flex;width:100%;height:100%;gap:0}
+        .character-roster-compact-photo{display:grid;place-items:center;flex:0 0 105px;width:105px;height:100%;
+            overflow:hidden;border-right:1px solid rgba(146,95,61,.25);
+            background:radial-gradient(ellipse at 50% 20%,#ecddcd,#b99a84 90%);color:#987059}
+        .character-roster-compact-photo img{width:100%;height:100%;object-fit:cover;object-position:center 21%;transition:transform .22s ease}
+        .character-roster-card:hover .character-roster-compact-photo img{transform:scale(1.035)}
+        .character-roster-compact-photo svg{width:42px;height:42px;opacity:.6}
+        .character-roster-compact-main{display:flex;flex:1;flex-direction:column;min-width:0;padding:12px 13px 11px}
+        .character-roster-compact-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:7px;min-width:0}
+        .character-roster-compact-name{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+            color:#61241d;font:750 18px/1.14 Georgia,serif;text-decoration:none}
+        .character-roster-compact-name:hover{text-decoration:underline;text-underline-offset:3px}
+        .character-roster-compact-level{display:inline-flex;flex:none;align-items:center;padding:3px 6px;border:1px solid #e8d7c1;
+            border-radius:6px;background:#f9eedf;color:#8c5b3c;font:850 9px system-ui,sans-serif;white-space:nowrap}
+        .character-roster-compact-class{margin:5px 0 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+            color:#795344;font:720 10px/1.3 system-ui,sans-serif}
+        .character-roster-compact-origin{margin:4px 0 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+            color:#a27c5b;font:700 9px/1.3 system-ui,sans-serif}
+        .character-roster-compact-origin span{padding-inline:2px}
+        .character-roster-compact-metrics{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;
+            margin-top:auto;padding-top:8px;border-top:1px solid rgba(161,113,80,.18)}
+        .character-roster-compact-metric{display:inline-flex;align-items:baseline;gap:4px;color:#9b7556;
+            font:850 9px/1.1 system-ui,sans-serif}
+        .character-roster-compact-metric strong{color:#652e23;font:780 12px/1 Georgia,serif}
+        .character-roster-compact-status{display:inline-flex;align-items:center;gap:5px;margin-left:auto;
+            font:800 9px/1.1 system-ui,sans-serif;color:#805c49;white-space:nowrap}
+        .character-roster-compact-status.critical,.character-roster-compact-status.down,.character-roster-compact-status.dead{color:#903e34}
+        .character-roster-compact-status .character-roster-status-dot{width:6px;height:6px}
+        .characters-index-v2.is-compact .character-roster-card.is-dead .character-roster-compact-photo img{filter:grayscale(.9) brightness(.72)}
+        .characters-index-v2.is-compact .character-roster-card.is-zero:not(.is-dead) .character-roster-compact-photo img{filter:grayscale(.75) brightness(.8)}
+        @media(max-width:640px){
+            .characters-index-v2 .character-vault-head{margin-bottom:17px;padding-bottom:12px}
+            .characters-index-v2 .character-vault-head__title{font-size:27px}
+            .characters-index-v2 .character-vault-head__stroke{margin-top:7px}
+            .characters-index-v2 .character-vault-action{min-height:36px;padding:0 11px}
+            .characters-index-v2 .character-vault-action--primary span,.characters-index-v2 .character-vault-settings span{display:none}
+            .characters-index-v2 .character-vault-action--primary,.characters-index-v2 .character-vault-settings{width:38px;padding:0}
+            .characters-index-v2.is-compact .character-roster-grid{gap:12px}
+        }
+        @media(max-width:390px){
+            .characters-index-v2.is-compact .character-roster-grid>.character-roster-card{height:130px;min-height:130px}
+            .character-roster-compact-photo{flex-basis:85px;width:85px}
+            .character-roster-compact-main{padding:10px}
+            .character-roster-compact-name{font-size:16px}
+            .character-roster-compact-metrics{gap:4px 7px}
+        }
+        /* V66.2.270 — Cabeçalho editorial alinhado ao Cofre de NPCs.
+           Estilos confinados ao índice: nenhum impacto nos formulários/cards aprovados. */
+        .characters-index-v2{
+            padding-top:clamp(12px,1.6vw,20px)!important;
+            padding-bottom:clamp(28px,4vw,52px)!important;
+        }
+        .characters-index-v2 .character-vault-head{
+            max-width:1280px;
+            margin-bottom:clamp(18px,2vw,24px);
+            padding:0;
+            border:0;
+        }
+        .characters-index-v2 .character-vault-head__intro{gap:14px;align-items:center}
+        .characters-index-v2 .character-vault-head__title{
+            color:#65221b;
+            font-size:clamp(27px,2.25vw,34px);
+            line-height:1.1;
+            letter-spacing:-.045em;
+        }
+        .characters-index-v2 .character-vault-head__stroke{
+            width:40px;height:2px;margin-top:8px;opacity:.85;
+            background:linear-gradient(90deg,#7b3327,#ba986d 78%,transparent);
+        }
+        .characters-index-v2 .character-vault-head__actions{gap:8px}
+        .characters-index-v2 .character-vault-action{
+            min-height:36px;
+            padding:0 15px;
+            border:1px solid rgba(174,143,110,.39);
+            border-radius:999px;
+            background:rgba(255,251,245,.88);
+            color:#65221b;
+            font:700 11px/1.15 Georgia,serif;
+            box-shadow:0 2px 7px rgba(75,43,30,.04);
+        }
+        .characters-index-v2 .character-vault-action svg{width:15px;height:15px;flex-basis:15px}
+        .characters-index-v2 .character-vault-action--primary{
+            background:#72261c;border-color:#72261c;color:#fff8f0;
+            box-shadow:0 3px 12px rgba(100,38,29,.12);
+        }
+        .characters-index-v2 .character-vault-action:hover{
+            background:#f1e6d7;border-color:#c7a98c;
+            box-shadow:0 4px 12px rgba(75,43,30,.075);
+        }
+        .characters-index-v2 .character-vault-action--primary:hover{
+            background:#5e1c15;border-color:#5e1c15;color:#fff8f0;
+        }
+        .characters-index-v2 .character-vault-settings[aria-expanded="true"]{
+            background:#eadbc8;border-color:#bf9b78;
+        }
+        @media(max-width:640px){
+            .characters-index-v2{padding-top:13px!important}
+            .characters-index-v2 .character-vault-head{margin-bottom:16px}
+            .characters-index-v2 .character-vault-head__title{font-size:clamp(24px,6vw,29px)}
+            .characters-index-v2 .character-vault-action--primary,
+            .characters-index-v2 .character-vault-settings{
+                width:36px;min-width:36px;min-height:36px;height:36px;
+                padding:0;flex:0 0 36px;
+            }
+            .characters-index-v2 .character-vault-action--primary span,
+            .characters-index-v2 .character-vault-settings span{display:none}
+        }
+        @media(prefers-reduced-motion:reduce){
+            .characters-index-v2 .character-vault-action:hover{transform:none}
+        }
+        @media(prefers-reduced-motion:reduce){.character-vault-menu-enter,.character-vault-menu-leave{transition:none}}
+
+        /* SPELLBOUND V66.2.278 — Refinamento pontual do índice aprovado (protótipo V3).
+           Sem mudanças de dados, componentes, ações ou no modo compacto. */
+        .characters-index-v2:not(.is-compact) .character-roster-card{
+            border-color:rgba(151,111,82,.33);
+            border-radius:19px;
+            background:linear-gradient(108deg,#fffaf3 0%,#fffdf8 43%,#f7ecdf 100%);
+            box-shadow:0 20px 39px rgba(83,49,31,.115),0 4px 11px rgba(83,49,31,.04),inset 0 1px rgba(255,255,255,.82);
+        }
+        .characters-index-v2:not(.is-compact) .character-roster-card:hover{
+            border-color:rgba(148,99,68,.43);
+            box-shadow:0 23px 43px rgba(83,49,31,.13),0 5px 13px rgba(83,49,31,.05),inset 0 1px rgba(255,255,255,.86);
+        }
+        /* Sem segunda linha correndo por dentro da página. */
+        .characters-index-v2:not(.is-compact) .character-roster-card::after{content:none}
+        .characters-index-v2:not(.is-compact) .character-roster-body{
+            background:linear-gradient(103deg,rgba(255,251,244,.24),rgba(253,245,233,.20) 61%,rgba(237,218,190,.12));
+        }
+        .characters-index-v2:not(.is-compact) .character-roster-body::before{
+            border-color:rgba(151,107,73,.20);
+        }
+
+        /* Moldura única, fotografia sem "caixa sobre caixa" e estado embutido. */
+        .characters-index-v2:not(.is-compact) .character-roster-portrait{
+            border-right:1px solid rgba(119,75,52,.27);
+            background:linear-gradient(135deg,#c69a7d 0%,#b8886a 37%,#996b54 100%);
+            box-shadow:inset -3px 0 10px rgba(80,43,30,.095),inset 0 0 0 1px rgba(255,224,191,.15);
+        }
+        .characters-index-v2:not(.is-compact) .character-roster-portrait-art{
+            inset:7px;
+            border:1px solid rgba(119,79,58,.36);
+            border-radius:12px 3px 3px 12px;
+            background:radial-gradient(ellipse at 49% 23%,#e7d3c0,#cba78b 83%);
+            box-shadow:inset 0 0 11px rgba(91,49,32,.085);
+        }
+        .characters-index-v2:not(.is-compact) .character-roster-portrait-art::after{
+            background:linear-gradient(180deg,transparent 56%,rgba(47,29,24,.035) 72%,rgba(37,21,17,.21) 100%);
+        }
+        .characters-index-v2:not(.is-compact) .character-roster-image{
+            object-position:center top;
+        }
+        .characters-index-v2:not(.is-compact) .character-roster-statebar{
+            left:8px;right:8px;bottom:8px;height:29px;
+            border:0;border-top:1px solid rgba(254,238,219,.45);
+            border-radius:0 0 0 2px;
+            background:linear-gradient(90deg,rgba(239,218,191,.93),rgba(247,229,207,.94));
+            box-shadow:none;
+        }
+        .characters-index-v2:not(.is-compact) .character-roster-statebar-label{color:#90694d}
+        .characters-index-v2:not(.is-compact) .character-roster-level{
+            border-color:rgba(155,110,77,.32);
+            background:linear-gradient(145deg,#fffbf3,#f3e3cf);
+            box-shadow:0 4px 11px rgba(52,30,22,.15);
+        }
+
+        /* Um painel de indicadores sem quatro retângulos independentes.
+           Os efeitos de PV temporário/aumentado/reduzido continuam intactos. */
+        .characters-index-v2:not(.is-compact) .character-roster-combat{
+            grid-template-columns:minmax(78px,.82fr) minmax(155px,2.35fr) minmax(82px,1.13fr) minmax(90px,1.18fr);
+            gap:0;align-items:stretch;margin-top:10px;min-height:119px;
+            padding:3px 0;
+            border:0;border-radius:0;
+            background:linear-gradient(90deg,transparent,rgba(249,237,221,.32) 48%,transparent);
+            box-shadow:none;overflow:visible;
+        }
+        .characters-index-v2:not(.is-compact) .character-roster-combat>.character-roster-stat{
+            min-width:0;min-height:111px;
+            display:flex;align-items:center;justify-content:center;flex-direction:column;
+            gap:6px;padding:12px 10px;
+            border:0;border-radius:0;background:none;box-shadow:none;
+        }
+        .characters-index-v2:not(.is-compact) .character-roster-combat>.character-roster-stat+.character-roster-stat{
+            border:0;border-left:1px solid rgba(157,114,77,.17);
+        }
+        .characters-index-v2:not(.is-compact) .character-roster-combat>.character-roster-stat-ac{
+            padding:3px 6px;
+        }
+        /* O SVG oficial permanece idêntico: só aumentamos o espaço da arte. */
+        .characters-index-v2:not(.is-compact) .character-roster-ac-shield{
+            width:75px;height:92px;
+            filter:drop-shadow(0 3px 3px rgba(86,53,33,.075));
+        }
+        .characters-index-v2:not(.is-compact) .character-roster-ac-value{
+            top:26%;gap:4px;
+        }
+        .characters-index-v2:not(.is-compact) .character-roster-ac-value small{
+            font-size:8.5px;
+        }
+        .characters-index-v2:not(.is-compact) .character-roster-ac-value strong{
+            font-size:24px;line-height:1.05;
+        }
+        .characters-index-v2:not(.is-compact) .character-roster-ac-shield.is-triple .character-roster-ac-value strong{
+            font-size:19px;
+        }
+        .characters-index-v2:not(.is-compact) .character-roster-stat>span{
+            color:#967355;font-size:8px;letter-spacing:.10em;
+        }
+        .characters-index-v2:not(.is-compact) .character-roster-stat>strong{
+            color:#682b22;font-size:25px;font-weight:750;
+        }
+        .characters-index-v2:not(.is-compact) .character-roster-stat-pv{
+            padding:10px 9px;
+        }
+        .characters-index-v2:not(.is-compact) .character-roster-pv-main{
+            font-size:28px;gap:7px;
+        }
+        .characters-index-v2:not(.is-compact) .character-roster-hp-track{
+            width:82%;max-width:185px;margin-top:4px;
+            box-shadow:inset 0 1px 2px rgba(72,37,22,.08);
+        }
+
+        /* Marcadores são abas guardadas atrás da folha, não botões flutuantes. */
+        .characters-index-v2:not(.is-compact) .character-roster-tabrail{
+            z-index:-1;
+            right:-36px;
+            -webkit-clip-path:inset(0 0 0 66px);
+            clip-path:inset(0 0 0 66px);
+        }
+        .characters-index-v2:not(.is-compact) .character-roster-tab-actions{gap:5px}
+        .characters-index-v2:not(.is-compact) .character-roster-tab{
+            border-color:rgba(147,101,72,.32);
+            background:linear-gradient(90deg,#c8a684 0%,#e9d2b5 67%,#f7e8d4 100%);
+            color:#784a35;
+            box-shadow:2px 2px 5px rgba(83,47,28,.075);
+            transition:transform .27s cubic-bezier(.18,.75,.2,1),background .25s ease,border-color .25s ease,box-shadow .25s ease;
+        }
+        .characters-index-v2:not(.is-compact) .character-roster-tab:hover,
+        .characters-index-v2:not(.is-compact) .character-roster-tab:focus-visible{
+            background:linear-gradient(90deg,#d0b08e,#f3dfc6 70%,#fff3e2);
+            box-shadow:3px 4px 8px rgba(83,47,28,.105);
+        }
+        .characters-index-v2:not(.is-compact) .character-roster-tab.is-active{
+            background:linear-gradient(90deg,#d5b18b,#eed5b4 65%,#fff3df);
+            color:#64271e;
+        }
+
+        /* A física da virada já usa dois tempos com troca de conteúdo aos 350ms:
+           aperfeiçoamos só o pergaminho e a dobra, preservando os timers Alpine. */
+        .characters-index-v2:not(.is-compact) .character-roster-panel-stage{
+            perspective:1250px;
+        }
+        .characters-index-v2:not(.is-compact) .character-roster-turn-sheet{
+            background:
+                radial-gradient(ellipse 16% 95% at 1% 52%,rgba(119,73,48,.13),transparent 90%),
+                linear-gradient(101deg,#e9d6bf 0%,#fff9ef 13%,#fffdf8 55%,#f1e1cd 92%,#d7b89a 100%);
+            box-shadow:inset 0 1px rgba(255,255,255,.72),0 5px 21px rgba(80,49,34,.095);
+            transform-origin:left center;
+        }
+        .characters-index-v2:not(.is-compact) .character-roster-turn-crease{
+            background:linear-gradient(90deg,transparent,rgba(100,66,43,.11) 24%,rgba(255,254,247,.92) 54%,rgba(172,131,90,.14) 78%,transparent);
+            filter:blur(.6px);
+        }
+        .characters-index-v2:not(.is-compact) .character-roster-body.is-leaf-turning .character-roster-turn-sheet{
+            animation-timing-function:cubic-bezier(.25,.55,.27,.98);
+        }
+        .characters-index-v2:not(.is-compact) .character-roster-body.is-leaf-turning .character-roster-turn-crease{
+            animation-timing-function:cubic-bezier(.25,.55,.27,.98);
+        }
+        .characters-index-v2:not(.is-compact) .roster-page-enter,
+        .characters-index-v2:not(.is-compact) .roster-page-leave{
+            backface-visibility:hidden;
+        }
+
+        /* O modo compacto e os breakpoints existentes são preservados. */
+        @media(max-width:1080px){
+            .characters-index-v2:not(.is-compact) .character-roster-combat{
+                grid-template-columns:minmax(70px,.8fr) minmax(140px,2fr) minmax(75px,1fr) minmax(80px,1fr);
+            }
+            .characters-index-v2:not(.is-compact) .character-roster-ac-shield{width:69px;height:85px}
+            .characters-index-v2:not(.is-compact) .character-roster-tabrail{
+                right:-34px;-webkit-clip-path:inset(0 0 0 65px);clip-path:inset(0 0 0 65px);
+            }
+        }
+        @media(max-width:820px){
+            .characters-index-v2:not(.is-compact) .character-roster-combat{
+                grid-template-columns:minmax(76px,.8fr) minmax(105px,1.55fr);
+                gap:0;min-height:0;
+            }
+            .characters-index-v2:not(.is-compact) .character-roster-combat>.character-roster-stat{
+                min-height:78px;padding:8px 7px;
+            }
+            .characters-index-v2:not(.is-compact) .character-roster-combat>.character-roster-stat:nth-child(3){
+                border-left:0;
+            }
+            .characters-index-v2:not(.is-compact) .character-roster-combat>.character-roster-stat:nth-child(n+3){
+                border-top:1px solid rgba(157,114,77,.15);
+            }
+            .characters-index-v2:not(.is-compact) .character-roster-ac-shield{width:65px;height:79px}
+            .characters-index-v2:not(.is-compact) .character-roster-pv-main{font-size:24px}
+            .characters-index-v2:not(.is-compact) .character-roster-tabrail{
+                right:-33px;-webkit-clip-path:inset(0 0 0 63px);clip-path:inset(0 0 0 63px);
+            }
+        }
+        @media(max-width:600px){
+            .characters-index-v2:not(.is-compact) .character-roster-portrait-art{
+                inset:7px 7px 7px;border-radius:12px;
+            }
+            .characters-index-v2:not(.is-compact) .character-roster-statebar{
+                bottom:8px;left:8px;right:8px;
+            }
+            .characters-index-v2:not(.is-compact) .character-roster-combat{
+                grid-template-columns:minmax(73px,.80fr) minmax(0,1.65fr);
+            }
+            .characters-index-v2:not(.is-compact) .character-roster-combat>.character-roster-stat{
+                min-height:76px;padding:7px 6px;
+            }
+            .characters-index-v2:not(.is-compact) .character-roster-ac-shield{width:61px;height:75px}
+            .characters-index-v2:not(.is-compact) .character-roster-stat>strong{font-size:23px}
+            .characters-index-v2:not(.is-compact) .character-roster-tabrail{
+                position:relative;z-index:7;right:auto;width:100%;-webkit-clip-path:none;clip-path:none;
+            }
+            .characters-index-v2:not(.is-compact) .character-roster-tab{
+                background:linear-gradient(180deg,#fff8ec,#ead7bd);
+            }
+        }
+        @media(prefers-reduced-motion:reduce){
+            .characters-index-v2:not(.is-compact) .character-roster-tab{transition:none!important}
+            .characters-index-v2:not(.is-compact) .character-roster-turn-sheet,
+            .characters-index-v2:not(.is-compact) .character-roster-turn-crease{animation:none!important}
+        }
+
+    
+        /* SPELLBOUND V66.2.279 — Folha em perspectiva, dimensão da página real.
+           O painel e sua altura não mudam: somente o véu de pergaminho cobre
+           a direita do card, alcança o centro e revela o próximo fólio. */
+        .characters-index-v2:not(.is-compact) .character-roster-body {
+            isolation:isolate;
+        }
+        .characters-index-v2:not(.is-compact) .character-roster-turn-sheet,
+        .characters-index-v2:not(.is-compact) .character-roster-turn-crease {
+            top:8px;bottom:8px;left:8px;right:8px;
+            width:auto;height:auto;
+            border-radius:9px 9px 11px 9px;
+            pointer-events:none;
+        }
+        .characters-index-v2:not(.is-compact) .character-roster-turn-sheet {
+            z-index:18;
+            transform-origin:right center;
+            backface-visibility:hidden;
+            will-change:transform,opacity;
+            background:
+                radial-gradient(ellipse 13% 92% at 99% 49%,rgba(119,78,49,.14),transparent 100%),
+                linear-gradient(103deg,#e8cfaf 0%,#fff5e6 15%,#fffdf8 50%,#f5e4ce 83%,#d4b28d 100%);
+            box-shadow:inset 0 1px rgba(255,255,255,.87),inset 0 0 0 1px rgba(164,123,84,.20),
+                -14px 7px 24px rgba(71,42,26,.13);
+        }
+        .characters-index-v2:not(.is-compact) .character-roster-turn-crease {
+            z-index:19;right:auto;width:36px;
+            transform:translateX(-50%);
+            background:linear-gradient(90deg,transparent 0%,rgba(113,76,49,.12) 23%,
+                rgba(255,250,237,.85) 47%,rgba(138,98,65,.14) 77%,transparent 100%);
+            filter:blur(1.2px);
+        }
+        .characters-index-v2:not(.is-compact) .character-roster-body.is-leaf-turning .character-roster-turn-sheet {
+            animation:sbRosterFolioForward .78s cubic-bezier(.43,.04,.57,.96) both;
+        }
+        .characters-index-v2:not(.is-compact) .character-roster-body.is-leaf-turning .character-roster-turn-crease {
+            animation:sbRosterFoldForward .78s cubic-bezier(.43,.04,.57,.96) both;
+        }
+        .characters-index-v2:not(.is-compact) .character-roster-body.is-leaf-turning.is-leaf-reverse .character-roster-turn-sheet {
+            animation-name:sbRosterFolioReverse;
+        }
+        .characters-index-v2:not(.is-compact) .character-roster-body.is-leaf-turning.is-leaf-reverse .character-roster-turn-crease {
+            animation-name:sbRosterFoldReverse;
+        }
+        /* A aresta direita inicia a virada, atravessa a página e abre pela esquerda.
+           A inversão ocorre no instante central, totalmente coberto pelo papel. */
+        @keyframes sbRosterFolioForward {
+            0%{opacity:0;transform-origin:right center;transform:perspective(1150px) rotateY(-70deg) scaleX(.015)}
+            6%{opacity:1}
+            24%{opacity:1;transform-origin:right center;transform:perspective(1150px) rotateY(-29deg) scaleX(.62)}
+            48%{opacity:1;transform-origin:right center;transform:perspective(1150px) rotateY(0deg) scaleX(1)}
+            52%{opacity:1;transform-origin:left center;transform:perspective(1150px) rotateY(0deg) scaleX(1)}
+            77%{opacity:1;transform-origin:left center;transform:perspective(1150px) rotateY(30deg) scaleX(.56)}
+            96%{opacity:1;transform-origin:left center;transform:perspective(1150px) rotateY(67deg) scaleX(.018)}
+            100%{opacity:0;transform-origin:left center;transform:perspective(1150px) rotateY(73deg) scaleX(0)}
+        }
+        @keyframes sbRosterFolioReverse {
+            0%{opacity:0;transform-origin:left center;transform:perspective(1150px) rotateY(70deg) scaleX(.015)}
+            6%{opacity:1}
+            24%{opacity:1;transform-origin:left center;transform:perspective(1150px) rotateY(29deg) scaleX(.62)}
+            48%{opacity:1;transform-origin:left center;transform:perspective(1150px) rotateY(0deg) scaleX(1)}
+            52%{opacity:1;transform-origin:right center;transform:perspective(1150px) rotateY(0deg) scaleX(1)}
+            77%{opacity:1;transform-origin:right center;transform:perspective(1150px) rotateY(-30deg) scaleX(.56)}
+            96%{opacity:1;transform-origin:right center;transform:perspective(1150px) rotateY(-67deg) scaleX(.018)}
+            100%{opacity:0;transform-origin:right center;transform:perspective(1150px) rotateY(-73deg) scaleX(0)}
+        }
+        @keyframes sbRosterFoldForward {
+            0%{opacity:0;left:calc(100% - 8px)}
+            14%{opacity:.58}
+            49%{opacity:.78;left:8px}
+            52%{opacity:.70;left:8px}
+            83%{opacity:.34;left:calc(45% + 8px)}
+            100%{opacity:0;left:calc(100% - 8px)}
+        }
+        @keyframes sbRosterFoldReverse {
+            0%{opacity:0;left:8px}
+            14%{opacity:.58}
+            49%{opacity:.78;left:calc(100% - 8px)}
+            52%{opacity:.70;left:calc(100% - 8px)}
+            83%{opacity:.34;left:calc(55% - 8px)}
+            100%{opacity:0;left:8px}
+        }
+        /* A troca de conteúdo ocorre aos 390ms: o novo fólio já está oculto
+           pela folha e é revelado sem deslizar duas páginas uma sobre a outra. */
+        .characters-index-v2:not(.is-compact) .character-roster-panel-stage>.character-roster-panel {
+            backface-visibility:hidden;
+        }
+        @media(prefers-reduced-motion:reduce) {
+            .characters-index-v2:not(.is-compact) .character-roster-body.is-leaf-turning .character-roster-turn-sheet,
+            .characters-index-v2:not(.is-compact) .character-roster-body.is-leaf-turning .character-roster-turn-crease {
+                animation:none!important;visibility:hidden!important;
+            }
+        }
+
+
+        /* Spellbound V66.2.280 — Virada de fólio com conteúdo real (não cortina).
+           A página antiga é clonada visualmente na frente da folha; o destino
+           fica abaixo e é revelado por perspectiva sem alterar os dados reais. */
+        .characters-index-v2:not(.is-compact) .character-roster-body{
+            perspective:1450px;
+            transform-style:preserve-3d;
+        }
+        .characters-index-v2:not(.is-compact) .character-roster-turn-sheet{
+            position:absolute;
+            inset:0!important;
+            width:100%!important;height:100%!important;
+            overflow:hidden;
+            padding:0;
+            border-radius:0 13px 13px 0;
+            transform-origin:left center!important;
+            transform:rotateY(0deg);
+            backface-visibility:hidden;
+            transform-style:preserve-3d;
+            will-change:transform;
+            background:linear-gradient(100deg,#f7e8d6 0%,#fffaf3 10%,#fffdf8 67%,#f1dfc8 100%);
+            box-shadow:inset 2px 0 4px rgba(95,61,43,.12),
+                       9px 4px 19px rgba(65,38,23,.15);
+            z-index:20;
+            opacity:0;
+            visibility:hidden;
+        }
+        .characters-index-v2:not(.is-compact) .character-roster-turn-sheet::before{
+            content:"";
+            position:absolute;inset:0;z-index:2;pointer-events:none;
+            background:linear-gradient(90deg,rgba(116,78,51,.13),transparent 11%,
+                      transparent 72%,rgba(146,99,59,.08) 100%);
+        }
+        .characters-index-v2:not(.is-compact) .character-roster-turn-sheet::after{
+            content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
+            background:linear-gradient(90deg,rgba(80,48,33,.10),transparent 28%,rgba(62,39,26,.19));
+            opacity:0;
+        }
+        .characters-index-v2:not(.is-compact) .character-roster-flip-content{
+            position:absolute;inset:0;
+            display:flex;flex-direction:column;
+            padding:inherit;
+            pointer-events:none;
+            overflow:hidden;
+        }
+        .characters-index-v2:not(.is-compact) .character-roster-flip-content :is(a,button,input,select,textarea){
+            pointer-events:none!important;
+        }
+        /* Mantém o mesmo recuo do corpo real, sem duplicar bordas ou blocos. */
+        .characters-index-v2:not(.is-compact) .character-roster-flip-content{
+            padding:18px 24px 15px;
+        }
+        .characters-index-v2:not(.is-compact) .character-roster-flip-content .character-roster-panel-shell{
+            flex:1 1 0;min-height:0;
+        }
+        .characters-index-v2:not(.is-compact) .character-roster-flip-content .character-roster-tabrail{
+            visibility:hidden!important;
+        }
+        .characters-index-v2:not(.is-compact) .character-roster-turn-crease{
+            z-index:19;
+            width:19px!important;
+            left:0!important;right:auto!important;
+            top:7px!important;bottom:7px!important;
+            border-radius:0;
+            background:linear-gradient(90deg,rgba(99,65,44,.18),rgba(255,248,236,.21),transparent);
+            filter:blur(3px);
+            opacity:0;visibility:hidden;
+            transform:none!important;
+        }
+        .characters-index-v2:not(.is-compact) .character-roster-body.is-leaf-turning .character-roster-turn-sheet{
+            visibility:visible;
+            animation:sbTurnContentPage .68s cubic-bezier(.29,.06,.32,1) both;
+        }
+        .characters-index-v2:not(.is-compact) .character-roster-body.is-leaf-turning.is-leaf-reverse .character-roster-turn-sheet{
+            transform-origin:right center!important;
+            animation-name:sbTurnContentPageBack;
+        }
+        .characters-index-v2:not(.is-compact) .character-roster-body.is-leaf-turning .character-roster-turn-sheet::after{
+            animation:sbTurnContentShade .68s ease both;
+        }
+        .characters-index-v2:not(.is-compact) .character-roster-body.is-leaf-turning .character-roster-turn-crease{
+            visibility:visible;
+            animation:sbTurnSpineShade .68s ease both;
+        }
+        @keyframes sbTurnContentPage{
+            0%{opacity:1;transform:rotateY(0deg)}
+            18%{opacity:1;transform:rotateY(-12deg)}
+            58%{opacity:1;transform:rotateY(-59deg)}
+            90%{opacity:1;transform:rotateY(-87deg)}
+            100%{opacity:0;transform:rotateY(-90deg)}
+        }
+        @keyframes sbTurnContentPageBack{
+            0%{opacity:1;transform:rotateY(0deg)}
+            18%{opacity:1;transform:rotateY(12deg)}
+            58%{opacity:1;transform:rotateY(59deg)}
+            90%{opacity:1;transform:rotateY(87deg)}
+            100%{opacity:0;transform:rotateY(90deg)}
+        }
+        @keyframes sbTurnContentShade{
+            0%{opacity:0}42%{opacity:.32}83%{opacity:.68}100%{opacity:.8}
+        }
+        @keyframes sbTurnSpineShade{
+            0%,100%{opacity:0}45%{opacity:.68}78%{opacity:.23}
+        }
+        @media(max-width:1080px){
+            .characters-index-v2:not(.is-compact) .character-roster-flip-content{padding:16px 18px 13px}
+        }
+        @media(max-width:820px){
+            .characters-index-v2:not(.is-compact) .character-roster-flip-content{padding:15px 15px 12px}
+        }
+        @media(max-width:600px){
+            .characters-index-v2:not(.is-compact) .character-roster-flip-content{padding:16px 16px 12px}
+        }
+        @media(prefers-reduced-motion:reduce){
+            .characters-index-v2:not(.is-compact) .character-roster-turn-sheet,
+            .characters-index-v2:not(.is-compact) .character-roster-turn-crease{display:none!important}
+        }
+
+
+        /* V66.2.281 — WAAPI controla a folha: não deixar keyframes legados
+           disputarem transform/opacity com a animação de conteúdo. */
+        .characters-index-v2:not(.is-compact) .character-roster-body.is-leaf-turning .character-roster-turn-sheet,
+        .characters-index-v2:not(.is-compact) .character-roster-body.is-leaf-turning.is-leaf-reverse .character-roster-turn-sheet{
+            animation:none!important;
+        }
+        .characters-index-v2:not(.is-compact) .character-roster-body.is-leaf-turning .character-roster-turn-crease{
+            animation:none!important;visibility:hidden!important;
+        }
+        .characters-index-v2:not(.is-compact) .character-roster-turn-sheet{
+            overflow:hidden!important;contain:paint;pointer-events:none!important;
+        }
+        .characters-index-v2:not(.is-compact) .sb-roster-folio-snapshot{
+            position:absolute!important;inset:0!important;
+            padding:0!important;margin:0!important;
+            display:block!important;width:100%!important;height:100%!important;
+            pointer-events:none!important;overflow:hidden!important;
+        }
+        .characters-index-v2:not(.is-compact) .sb-roster-folio-snapshot>*{pointer-events:none!important}
+
+
+        /* V66.2.282 — Desliga as 3 gerações de camadas antigas de transição.
+           A folha temporária usa somente coordenadas da página real. */
+        .characters-index-v2:not(.is-compact) .character-roster-turn-sheet,
+        .characters-index-v2:not(.is-compact) .character-roster-turn-crease{
+            display:none!important;animation:none!important;
+        }
+        .characters-index-v2:not(.is-compact) .sb-roster-282-sheet{
+            transform-style:preserve-3d;contain:paint;
+        }
+        .characters-index-v2:not(.is-compact) .sb-roster-282-sheet *{
+            pointer-events:none!important;
+        }
+        /* V66.2.284 — dobra contida no tamanho da página; sem expansão na câmera. */
+        .characters-index-v2:not(.is-compact) .character-roster-body:has(>.sb-roster-282-sheet){
+            perspective-origin:50% 50%;
+        }
+        .characters-index-v2:not(.is-compact) .sb-roster-282-sheet{
+            transform-style:flat!important;
+            transform-box:border-box;
+            max-width:100%;max-height:100%;
+            box-shadow:3px 5px 13px rgba(65,42,29,.13),inset 1px 0 6px rgba(111,77,49,.10)!important;
+        }
+
+        @media(prefers-reduced-motion:reduce){
+            .characters-index-v2:not(.is-compact) .sb-roster-282-sheet{display:none!important}
+        }
+</style>
 
 
     @php
@@ -2538,8 +3273,15 @@
             ]];
         $forgeOldSpeciesTraits = is_array(old('species_traits'))
             ? array_values(old('species_traits')) : [];
-        $forgeOldOriginFeat = is_array(old('origin_feat'))
-            ? old('origin_feat') : ['name' => '', 'description' => ''];
+        $forgeOldCreationFeats = is_array(old('creation_feats'))
+            ? array_values(old('creation_feats'))
+            : (filled(old('origin_feat.name'))
+                ? [[
+                    'source' => 'background',
+                    'name' => old('origin_feat.name'),
+                    'description' => old('origin_feat.description', ''),
+                ]]
+                : []);
         $forgeBackgroundSkillOptions = [
             'acrobatics' => 'Acrobacia',
             'animal_handling' => 'Adestrar Animais',
@@ -2567,7 +3309,7 @@
             ],
             'weapon_training' => [
                 'title' => 'Armas',
-                'options' => ['Armas Simples', 'Armas Marciais', 'Todas as Armas'],
+                'options' => ['Armas Simples', 'Armas Marciais'],
             ],
             'tool_proficiency' => [
                 'title' => 'Ferramentas e kits',
@@ -2643,6 +3385,9 @@
                 : (is_array(old('abilities')) ? old('abilities') : [])
         );
         $forgeAbilityMethod = old('ability_generation_method', 'manual');
+        $forgeRolledOld = $forgeAbilityMethod === 'rolled'
+            ? $forgeAbilityOld : array_fill_keys(array_keys($forgeAbilityNames), '');
+        $forgeManualOld = $forgeAbilityMethod === 'manual' ? $forgeAbilityOld : $forgeAbilityDefaults;
         $forgeStandardArray = [15, 14, 13, 12, 10, 8];
         $forgeOldStandardAssignments = [];
         foreach (array_keys($forgeAbilityNames) as $forgeAbilityKey) {
@@ -2657,6 +3402,15 @@
 
         x-data="{
 
+            // Visualização dos personagens: apenas preferência local, não altera a ficha.
+            rosterDisplay: 'full',
+            viewSettingsOpen: false,
+            setRosterDisplay(mode) {
+                if (mode !== 'full' && mode !== 'compact') return;
+                this.rosterDisplay = mode;
+                this.viewSettingsOpen = false;
+                try { window.localStorage.setItem('spellbound.characters.index.display', mode); } catch (_) {}
+            },
             createOpen: {{ $errors->any() ? 'true' : 'false' }},
 
             forgeName: @js(old('name', '')),
@@ -2679,6 +3433,12 @@
             abilityRollBusy: false,
             abilityRollError: '',
             abilityRollHistory: [],
+            abilityPartialByKey: {},
+            abilityPreparedKeys: {},
+            abilityRolledScores: @js($forgeRolledOld),
+            abilityManualScores: @js($forgeManualOld),
+            abilityManualTouched: {{ $forgeAbilityMethod === 'manual' ? 'true' : 'false' }},
+            lastFinishedAbility: null,
             abilitySelected: 'strength',
             abilityDiceFaces: [null, null, null, null],
             abilityDiscardIndex: -1,
@@ -2718,9 +3478,22 @@
             photoCropOffsetY: 0,
             photoCropPointer: null,
             speciesTraitsOpen: @js(count($forgeOldSpeciesTraits) > 0),
-            originFeatOpen: @js(old('origin_feat') !== null),
             speciesTraits: @js($forgeOldSpeciesTraits),
-            originFeat: @js($forgeOldOriginFeat),
+            creationFeats: @js($forgeOldCreationFeats),
+            featDefaultSource: 'background',
+            get speciesFeatCount() {
+                return this.creationFeats.filter(feat => feat.source === 'species' && (feat.name || '').trim()).length;
+            },
+            get backgroundFeatCount() {
+                return this.creationFeats.filter(feat => feat.source === 'background' && (feat.name || '').trim()).length;
+            },
+            addCreationFeat(source = this.featDefaultSource) {
+                if (this.creationFeats.length >= 16) return;
+                this.creationFeats.push({source, name:'', description:''});
+            },
+            removeCreationFeat(index) {
+                this.creationFeats.splice(index,1);
+            },
             backgroundProficienciesOpen: @js($forgeHasBackgroundTraining),
             backgroundSkills: @js($forgeOldBackgroundSkills),
             backgroundTrainings: @js($forgeOldBackgroundTrainings),
@@ -2752,29 +3525,150 @@
                     this.backgroundCustomTrainings.push({type, name:'', roll_ability:''});
                 }
             },
-            classes: @js($forgeOldClasses),
-            classSuggestion(item) {
-                const name = String(item?.class || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
-                const defaults = {
-                    'barbaro':{hit_die:12,spellcaster:false},
-                    'bardo':{hit_die:8,spellcaster:true,spell_ability:'charisma',caster_type:'full'},
-                    'bruxo':{hit_die:8,spellcaster:true,spell_ability:'charisma',caster_type:'pact'},
-                    'clerigo':{hit_die:8,spellcaster:true,spell_ability:'wisdom',caster_type:'full'},
-                    'druida':{hit_die:8,spellcaster:true,spell_ability:'wisdom',caster_type:'full'},
-                    'feiticeiro':{hit_die:6,spellcaster:true,spell_ability:'charisma',caster_type:'full'},
-                    'guerreiro':{hit_die:10,spellcaster:false},
-                    'ladino':{hit_die:8,spellcaster:false},
-                    'mago':{hit_die:6,spellcaster:true,spell_ability:'intelligence',caster_type:'full'},
-                    'monge':{hit_die:8,spellcaster:false},
-                    'paladino':{hit_die:10,spellcaster:true,spell_ability:'charisma',caster_type:'half_up'},
-                    'patrulheiro':{hit_die:10,spellcaster:true,spell_ability:'wisdom',caster_type:'half_up'},
-                    'artifice':{hit_die:8,spellcaster:true,spell_ability:'intelligence',caster_type:'half_up'},
-                };
-                return defaults[name] || null;
+            // Mesmo comportamento e categorias do editor de Treinamentos da ficha.
+            forgeTrainingOpen: false,
+            forgeTrainingSource: 'class',
+            forgeTrainingSections: {armor_training:false,weapon_training:false,tool_proficiency:false,language:false,vehicle_proficiency:false,skills:false},
+            forgeTrainingSectionOpen(key) { return !!this.forgeTrainingSections[key]; },
+            forgeTrainingToggleSection(key) {
+                if (!(key in this.forgeTrainingSections)) return;
+                this.forgeTrainingSections[key] = !this.forgeTrainingSections[key];
             },
-            applyClassSuggestion(item) {
-                const suggestion = this.classSuggestion(item);
-                if (suggestion) Object.assign(item, suggestion);
+            forgeTrainingSourceLabel(source) { return source === 'background' ? 'Antecedente' : 'Classe'; },
+            forgeTrainingSources(type,name) {
+                const key=this.forgeTrainingKey(name), sources=[];
+                for (const source of ['background','class']) {
+                    const named=source==='background'?this.backgroundTrainings:this.classTrainings;
+                    const custom=source==='background'?this.backgroundCustomTrainings:this.classCustomTrainings;
+                    if ((named[type]||[]).some(entry=>this.forgeTrainingKey(entry)===key)
+                        || custom.some(entry=>entry.type===type&&this.forgeTrainingKey(entry.name)===key)) sources.push(source);
+                }
+                return sources;
+            },
+            forgeTrainingSkillSources(key) {
+                const sources=[];
+                if (this.backgroundSkills.includes(key)) sources.push('background');
+                if (this.classSkills.includes(key)) sources.push('class');
+                return sources;
+            },
+            forgeTrainingSelectedSkills() {
+                return Object.entries(@js($forgeBackgroundSkillOptions)).filter(([key])=>this.skillTrainingLevel(key)!=='none')
+                    .map(([key,label])=>({key,label}));
+            },
+            forgeTrainingDraft: {weapon_training:'',tool_proficiency:'',language:'',vehicle_proficiency:''},
+            forgeTrainingOptions: {
+                armor_training:['Armaduras Leves','Armaduras Médias','Armaduras Pesadas','Escudos'],
+                weapon_training:['Armas Simples','Armas Marciais'],
+                tool_proficiency:['Ferramentas de Ladrão','Kit de Herbalismo','Kit de Disfarce','Kit de Falsificação','Kit de Veneno','Ferramentas de Navegador','Suprimentos de Alquimista','Ferramentas de Ferreiro','Ferramentas de Carpinteiro','Ferramentas de Artesão'],
+                language:['Comum','Anão','Élfico','Gigante','Gnômico','Goblin','Halfling','Orc','Abissal','Celestial','Dracônico','Dialeto Profundo','Infernal','Primordial','Silvestre','Subcomum'],
+                vehicle_proficiency:['Veículos Terrestres','Veículos Aquáticos','Veículos Aéreos'],
+            },
+            openForgeTraining(source='class') {
+                this.forgeTrainingSource=(source==='background' && this.forgeBackground.trim())?'background':'class';
+                // Gavetas unificadas: o contexto determina a origem das NOVAS escolhas,
+                // enquanto as anteriores permanecem identificadas por seus marcadores.
+                const keys=['armor_training','weapon_training','tool_proficiency','language','vehicle_proficiency','skills'];
+                this.forgeTrainingSections={armor_training:false,weapon_training:false,tool_proficiency:false,language:false,vehicle_proficiency:false,skills:false};
+                const hasOwn=(key)=>key==='skills'
+                    ? (this.forgeTrainingSource==='background'?this.backgroundSkills:this.classSkills).length>0
+                    : this.forgeTrainingItems(key).some(entry=>this.forgeTrainingSources(key,entry.name).includes(this.forgeTrainingSource));
+                const initial=keys.find(key=>hasOwn(key));
+                if(initial) this.forgeTrainingSections[initial]=true;
+                this.forgeTrainingOpen=true;
+            },
+            closeForgeTraining() { this.forgeTrainingOpen=false; },
+            forgeTrainingKey(value) {return String(value||'').trim().toLocaleLowerCase('pt-BR');},
+            forgeTrainingItems(type) {
+                const items=[],found=new Set();
+                for(const source of ['class','background']) {
+                    const named=source==='class'?this.classTrainings:this.backgroundTrainings;
+                    const custom=source==='class'?this.classCustomTrainings:this.backgroundCustomTrainings;
+                    for (const name of (named[type]||[])) {
+                        const key=this.forgeTrainingKey(name);
+                        if(!key||found.has(key))continue;
+                        found.add(key);items.push({name,type,source,roll_ability:''});
+                    }
+                    for(const entry of custom) {
+                        if(entry.type!==type || !String(entry.name||'').trim()) continue;
+                        const key=this.forgeTrainingKey(entry.name);
+                        if(found.has(key)) {
+                            const existing=items.find(e=>this.forgeTrainingKey(e.name)===key);
+                            if(existing && !existing.roll_ability && entry.roll_ability)existing.roll_ability=entry.roll_ability;
+                            continue;
+                        }
+                        found.add(key);items.push({name:entry.name,type,source,roll_ability:entry.roll_ability||''});
+                    }
+                }
+                return items;
+            },
+            forgeTrainingCount(type) {return this.forgeTrainingItems(type).length;},
+            forgeTrainingHas(type,name) {return this.forgeTrainingItems(type).some(entry=>this.forgeTrainingKey(entry.name)===this.forgeTrainingKey(name));},
+            forgeTrainingNames(type) {return this.forgeTrainingItems(type).map(entry=>entry.name).join(', ');},
+            forgeTrainingCustomItems(type) {
+                const predefined=new Set((this.forgeTrainingOptions[type]||[]).map(v=>this.forgeTrainingKey(v)));
+                return this.forgeTrainingItems(type).filter(entry=>!predefined.has(this.forgeTrainingKey(entry.name)));
+            },
+            forgeTrainingRemove(type,name) {
+                const key=this.forgeTrainingKey(name);
+                for(const source of ['class','background']){
+                    const named=source==='class'?this.classTrainings:this.backgroundTrainings;
+                    const custom=source==='class'?this.classCustomTrainings:this.backgroundCustomTrainings;
+                    named[type]=(named[type]||[]).filter(v=>this.forgeTrainingKey(v)!==key);
+                    const filtered=custom.filter(e=>!(e.type===type&&this.forgeTrainingKey(e.name)===key));
+                    if(source==='class')this.classCustomTrainings=filtered;
+                    else this.backgroundCustomTrainings=filtered;
+                }
+            },
+            forgeTrainingToggle(type,name) {
+                if(this.forgeTrainingHas(type,name)) {this.forgeTrainingRemove(type,name);return;}
+                const target=this.forgeTrainingSource==='background'?this.backgroundTrainings:this.classTrainings;
+                if(!target[type])target[type]=[];
+                target[type].push(name);
+            },
+            forgeTrainingAdd(type) {
+                const name=String(this.forgeTrainingDraft[type]||'').trim();
+                if(!name||name.length>120)return;
+                if(this.forgeTrainingHas(type,name)){this.forgeTrainingDraft[type]='';return;}
+                const target=this.forgeTrainingSource==='background'?this.backgroundCustomTrainings:this.classCustomTrainings;
+                if(target.length>=30)return;
+                target.push({type,name,roll_ability:''});
+                this.forgeTrainingDraft[type]='';
+            },
+            forgeTrainingSetAbility(type,name,ability) {
+                const allowed=['strength','dexterity','constitution','intelligence','wisdom','charisma'];
+                if(!['tool_proficiency','vehicle_proficiency'].includes(type))return;
+                if(ability!==''&&!allowed.includes(ability))return;
+                const key=this.forgeTrainingKey(name);
+                for(const source of ['class','background']) {
+                    const custom=source==='class'?this.classCustomTrainings:this.backgroundCustomTrainings;
+                    const item=custom.find(e=>e.type===type&&this.forgeTrainingKey(e.name)===key);
+                    if(item){item.roll_ability=ability;return;}
+                    const named=source==='class'?this.classTrainings:this.backgroundTrainings;
+                    if((named[type]||[]).some(v=>this.forgeTrainingKey(v)===key)){
+                        named[type]=named[type].filter(v=>this.forgeTrainingKey(v)!==key);
+                        if(custom.length<30)custom.push({type,name,roll_ability:ability});
+                        return;
+                    }
+                }
+            },
+            classes: @js($forgeOldClasses),
+            init() {
+                this.normalizeClassLevels();
+                try {
+                    const preferred = window.localStorage.getItem('spellbound.characters.index.display');
+                    if (preferred === 'full' || preferred === 'compact') this.rosterDisplay = preferred;
+                } catch (_) { /* A criação e a listagem continuam disponíveis sem armazenamento local. */ }
+            },
+            normalizeClassLevels() {
+                // Cada classe ocupa ao menos um nível; reservas impedem qualquer
+                // combinação antiga de renderizar mais de 20 níveis no formulário.
+                let remaining=20;
+                this.classes.forEach((row,index)=>{
+                    const reserved=this.classes.length-index-1;
+                    const maximum=Math.max(1,remaining-reserved);
+                    row.level=Math.max(1,Math.min(maximum,Math.floor(Number(row.level)||1)));
+                    remaining-=row.level;
+                });
             },
             get normalizedClasses() {
                 return this.classes.map(row => ({
@@ -3000,10 +3894,16 @@
                 if (mode==='none') {
                     this.classSkills=this.classSkills.filter(v=>v!==key);
                     this.backgroundSkills=this.backgroundSkills.filter(v=>v!==key);
-                } else if (mode==='expertise') {
-                    if (!this.classSkills.includes(key) && !this.backgroundSkills.includes(key)) this.classSkills.push(key);
-                    this.expertiseSkills.push(key);
-                } else if (!this.classSkills.includes(key) && !this.backgroundSkills.includes(key)) this.classSkills.push(key);
+                } else {
+                    // Ao configurar pela Identidade, novas perícias pertencem ao antecedente.
+                    // Ao configurar pela aba Proficiências, pertencem à classe.
+                    if (!this.classSkills.includes(key) && !this.backgroundSkills.includes(key)) {
+                        const selected=this.forgeTrainingSource==='background' && this.forgeBackground.trim()
+                            ? this.backgroundSkills : this.classSkills;
+                        selected.push(key);
+                    }
+                    if (mode==='expertise') this.expertiseSkills.push(key);
+                }
             },
             trainingChecked(type,name) {
                 return (this.classTrainings[type]||[]).includes(name) || (this.backgroundTrainings[type]||[]).includes(name);
@@ -3043,37 +3943,54 @@
                 this.abilityStandardSelections[key] = value;
                 this.abilityScores[key] = value === null ? '' : value;
             },
+            get nextAbilityToRoll() {
+                if(!this.lastFinishedAbility)return null;
+                const keys=this.abilityKeys;
+                const last=keys.indexOf(this.lastFinishedAbility);
+                const ordered=[...keys.slice(last+1),...keys.slice(0,last+1)];
+                return ordered.find(key=>!this.abilityRollHistory.some(entry=>entry.key===key))||null;
+            },
+            get completedAbilitiesCount() {
+                return this.abilityKeys.filter(key=>this.abilityRollHistory.some(row=>row.key===key)).length;
+            },
+            rememberAbilityProgress() {
+                if(this.forgeDiceContext!=='ability'||!this.abilityKeys.includes(this.forgeTarget))return;
+                if(this.abilityRollBusy) {
+                    this.abilityPartialByKey[this.forgeTarget]=this.forgePendingDice.map(row=>({id:Number(row.id),face:Number(row.face)}));
+                }
+            },
             setAbilityMethod(method) {
-                if (this.abilityRollBusy || !['manual','standard','rolled'].includes(method)) return;
-                if (this.abilityMethod === 'rolled' && method !== 'rolled') this.stopForgeDice();
-                if (method === 'standard') {
-                    this.abilityMethod = 'standard';
-                    this.abilityKeys.forEach(key => {
-                        this.abilityStandardSelections[key] = null;
-                        this.abilityScores[key] = '';
-                    });
-                } else if (method === 'rolled' && this.abilityMethod !== 'rolled') {
-                    // Cada atributo deve receber seus quatro dados reais.
-                    // Os antigos 10 manuais não podem contar como resultados rolados.
-                    this.abilityMethod = 'rolled';
-                    this.abilityRollHistory = [];
-                    this.abilityKeys.forEach(key => {this.abilityScores[key] = '';});
+                if(!['manual','standard','rolled'].includes(method)||this.forgeDiceInFlight)return;
+                if(method===this.abilityMethod)return;
+                const previous=this.abilityMethod;
+                if(previous==='manual')this.abilityManualScores={...this.abilityScores};
+                if(previous==='rolled'){
+                    this.abilityRolledScores={...this.abilityScores};
+                    this.stopForgeDice(); // guarda os dados e as posições antes de ocultar a bandeja
+                }
+                if(method==='manual'){
+                    if(!this.abilityManualTouched){
+                        this.abilityManualScores=Object.fromEntries(this.abilityKeys.map(key=>{
+                            const raw=Number(this.abilityScores[key]);
+                            return [key,Number.isInteger(raw)&&raw>=1&&raw<=20?raw:10];
+                        }));
+                        this.abilityManualTouched=true;
+                    }
+                    this.abilityScores={...this.abilityManualScores};
+                } else if(method==='rolled'){
+                    this.abilityScores={...this.abilityRolledScores};
                 } else {
-                    this.abilityMethod = method;
-                    if (method === 'manual') this.abilityKeys.forEach(key => {
-                        const value = Number(this.abilityScores[key]);
-                        if (!Number.isInteger(value) || value < 1 || value > 20) this.abilityScores[key] = 10;
+                    this.abilityKeys.forEach(key=>{
+                        const chosen=this.abilityStandardSelections[key];
+                        this.abilityScores[key]=chosen===null||chosen===''?'':chosen;
                     });
                 }
-                this.abilityRollError = '';
-                this.abilityRollProgress = 0;
+                this.abilityMethod=method;
+                this.abilityRollError='';
+                // Preserva rolagens finalizadas e parciais: só um reroll explícito as apaga.
             },
             useStandardAbilities() {
-                if (this.abilityMethod === 'standard' || this.abilityRollBusy) return;
-                this.setAbilityMethod('standard');
-                this.abilityRollHistory = [];
-                this.abilityDiceFaces = [null,null,null,null];
-                this.abilityDiscardIndex = -1;
+                if(this.abilityMethod!=='standard')this.setAbilityMethod('standard');
             },
             sleepForRoll(ms) { return new Promise(resolve => setTimeout(resolve, ms)); },
             async requestAbilityRoll(count) {
@@ -3099,73 +4016,72 @@
                 return {key, faces:[...faces], discarded:dropped,
                     total:faces.reduce((sum,number,index) => sum + (index === dropped ? 0 : number), 0)};
             },
-            showAbilityRoll(key) {
-                if (this.abilityRollBusy || this.abilityMethod!=='rolled') return;
-                const record=this.abilityRollHistory.find(item=>item.key===key);
-                if(!record)return;
-                this.abilitySelected=key;
-                this.abilityDiceFaces=[...record.faces];
-                this.abilityDiscardIndex=record.discarded;
-                this.forgeTarget=key;
-                this.forgeDiceContext='ability';
-                this.forgeRoundId++;
-                this.abilityRollError='';
-                window.dispatchEvent(new CustomEvent('spellbound:forge-prepare-dice',{
-                    detail:{mode:'ability',round:this.forgeRoundId,target:key,restore:true}
-                }));
-            },
-            beginForgeAbilityRoll(key) {
-                if (!this.abilityKeys.includes(key)) return;
-                if (this.abilityRollBusy) {
-                    if (key === this.forgeTarget) window.dispatchEvent(new CustomEvent('spellbound:forge-show-tray'));
-                    return;
-                }
-                if (this.abilityMethod !== 'rolled') this.setAbilityMethod('rolled');
-                this.abilityRollBusy = true;
-                this.forgeDiceContext = 'ability';
-                this.forgeRoundId++;
-                this.forgeBatch = false;
-                this.abilityScores[key] = '';
-                this.abilityRollHistory = this.abilityRollHistory.filter(item => item.key !== key);
-                this.forgeTarget = key;
-                this.forgePendingFaces = [];
-                this.forgePendingDice = [];
-                this.abilitySelected = key;
-                this.abilityRollProgress = 1;
-                this.abilityRollError = '';
-                this.abilityDiceFaces = [null,null,null,null];
-                this.abilityDiscardIndex = -1;
-                window.dispatchEvent(new CustomEvent('spellbound:forge-prepare-dice', {
-                    detail: {mode:'ability',round:this.forgeRoundId,target:key, all:false,reset:true}
-                }));
-            },
-            rollAbilityScore(key) { this.beginForgeAbilityRoll(key); },
-            openAbilityDiceTray() {
-                if (this.abilityRollBusy) {
+            activateForgeAbility(key, reset=false) {
+                if(!this.abilityKeys.includes(key)||this.forgeDiceInFlight)return;
+                if(this.abilityMethod!=='rolled')this.setAbilityMethod('rolled');
+                if(this.abilityMethod!=='rolled')return;
+                // Mesmo uma rodada parcial pode ser guardada e retomada ao mudar de atributo.
+                this.rememberAbilityProgress();
+                if(!reset && this.forgeDiceContext==='ability' && this.forgeTarget===key && this.abilityRollBusy) {
                     window.dispatchEvent(new CustomEvent('spellbound:forge-show-tray'));
                     return;
                 }
-                const current=this.abilitySelected || 'strength';
-                if(this.abilityRollHistory.some(item=>item.key===current)){
-                    this.showAbilityRoll(current);
-                    return;
+                const freshRound=reset||!this.abilityPreparedKeys[key];
+                this.abilityPreparedKeys[key]=true;
+                if(freshRound){
+                    delete this.abilityPartialByKey[key];
+                    this.abilityRollHistory=this.abilityRollHistory.filter(item=>item.key!==key);
+                    this.abilityRolledScores[key]='';this.abilityScores[key]='';
                 }
-                this.beginForgeAbilityRoll(current);
-            },
-            resetForgeFour() {
-                if (!this.abilityRollBusy || this.forgeBatch) return;
-                this.forgePendingFaces=[];
-                this.forgePendingDice=[];
+                const record=this.abilityRollHistory.find(item=>item.key===key);
+                const partial=freshRound?[]:(this.abilityPartialByKey[key]||[]);
+                this.abilitySelected=key;
+                this.forgeTarget=key;
+                this.forgeDiceContext='ability';
+                this.forgeRoundId++;
+                this.forgeBatch=false;
+                this.abilityRollBusy=!record;
+                this.forgePendingDice=partial.map(die=>({...die}));
+                this.forgePendingFaces=this.forgePendingDice.map(die=>die.face);
+                this.abilityRollProgress=this.forgePendingFaces.length;
                 this.abilityRollError='';
-                this.abilityDiceFaces=[null,null,null,null];
-                this.abilityDiscardIndex=-1;
-                window.dispatchEvent(new CustomEvent('spellbound:forge-prepare-dice', {
-                    detail:{mode:'ability',round:++this.forgeRoundId,target:this.forgeTarget,all:false,reset:true}
+                if(record){
+                    this.abilityDiceFaces=[...record.faces];
+                    this.abilityDiscardIndex=record.discarded;
+                    this.abilityScores[key]=record.total;
+                }else{
+                    this.abilityDiceFaces=[null,null,null,null];
+                    this.abilityDiscardIndex=-1;
+                    this.abilityScores[key]='';
+                }
+                window.dispatchEvent(new CustomEvent('spellbound:forge-prepare-dice',{
+                    detail:{mode:'ability',round:this.forgeRoundId,target:key,reset:freshRound,restore:!freshRound}
                 }));
             },
-            rollAllAbilityScores() {
-                this.openAbilityDiceTray();
+            showAbilityRoll(key) {
+                if(this.abilityMethod!=='rolled'||!this.abilityRollHistory.some(item=>item.key===key))return;
+                this.activateForgeAbility(key,false);
             },
+            beginForgeAbilityRoll(key) {
+                if(!this.abilityKeys.includes(key))return;
+                const complete=this.abilityRollHistory.some(item=>item.key===key);
+                this.activateForgeAbility(key,complete);
+            },
+            rollAbilityScore(key) { this.beginForgeAbilityRoll(key); },
+            openAbilityDiceTray() {
+                if(this.forgeDiceInFlight)return;
+                if(this.abilityMethod!=='rolled')this.setAbilityMethod('rolled');
+                if(this.abilityMethod!=='rolled')return;
+                this.activateForgeAbility(this.abilitySelected||'strength',false);
+            },
+            resetForgeFour() {
+                if(this.abilityMethod!=='rolled'||this.forgeDiceInFlight)return;
+                this.activateForgeAbility(this.forgeTarget,true);
+            },
+            continueForgeAbilityRoll() {
+                if(this.nextAbilityToRoll)this.activateForgeAbility(this.nextAbilityToRoll,false);
+            },
+            rollAllAbilityScores() { this.openAbilityDiceTray(); },
             restoreForgeDiceResults(event) {
                 const detail=event?.detail||{};
                 if(Number(detail.round)!==this.forgeRoundId)return;
@@ -3174,6 +4090,7 @@
                     this.forgePendingDice=dice.map(row=>({id:Number(row.id),face:Number(row.face)}))
                         .filter(row=>Number.isInteger(row.id)&&Number.isInteger(row.face)&&row.face>=1&&row.face<=6);
                     this.forgePendingFaces=this.forgePendingDice.map(row=>row.face);
+                    if(this.abilityRollBusy)this.abilityPartialByKey[detail.target]=this.forgePendingDice.map(row=>({...row}));
                 }
             },
             requestForgeSingleReroll(event) {
@@ -3200,6 +4117,8 @@
                 this.abilityRollBusy=true;
                 this.abilitySelected=detail.target;
                 this.abilityScores[detail.target]='';
+                this.abilityRolledScores[detail.target]='';
+                this.abilityPartialByKey[detail.target]=validated.map(row=>({...row}));
                 this.forgePendingDice=validated;
                 this.forgePendingFaces=validated.map(row=>row.face);
                 this.abilityDiceFaces=[null,null,null,null];
@@ -3241,9 +4160,13 @@
                     this.forgePendingDice.push({id,face});
                 });
                 this.forgePendingFaces=this.forgePendingDice.map(die=>die.face);
+                this.abilityPartialByKey[target]=this.forgePendingDice.map(die=>({...die}));
                 if(this.forgePendingFaces.length<4)return;
                 const record=this.abilityRollRecord(target,this.forgePendingFaces);
                 this.abilityScores[target]=record.total;
+                this.abilityRolledScores[target]=record.total;
+                delete this.abilityPartialByKey[target];
+                this.lastFinishedAbility=target;
                 this.abilityRollHistory=[record,...this.abilityRollHistory.filter(item=>item.key!==target)];
                 this.abilityDiceFaces=[...record.faces];
                 this.abilityDiscardIndex=record.discarded;
@@ -3258,13 +4181,12 @@
                     return;
                 }
                 this.abilityRollError=event?.detail?.message||'Falha na rolagem dos dados.';
-                this.abilityRollBusy=false;
+                // Erros de rede não apagam as faces já obtidas; o jogador pode tentar novamente.
+                this.rememberAbilityProgress();
                 this.forgeBatch=false;
-                this.forgePendingFaces=[];
-                this.forgePendingDice=[];
-                this.abilityRollProgress=0;
             },
             stopForgeDice() {
+                this.rememberAbilityProgress();
                 this.abilityRollBusy=false;
                 this.lifeRollBusy=false;
                 this.forgePendingDice=[];
@@ -3291,15 +4213,21 @@
                     if (!this.speciesTraits.length) this.addSpeciesTrait();
                 }
             },
-            openFeatureModal(type) {
+            openFeatureModal(type, initialSource = 'background') {
+                if (type === 'proficiencies') { this.openForgeTraining('background'); return; }
                 if (type === 'species' && !this.forgeSpecies.trim()) return;
-                if (['origin', 'proficiencies', 'background_abilities'].includes(type) && !this.forgeBackground.trim()) return;
-                if (!['species', 'origin', 'proficiencies', 'background_abilities'].includes(type)) return;
+                if (type === 'background_abilities' && !this.forgeBackground.trim()) return;
+                if (type === 'feats' && !(this.forgeSpecies.trim() || this.forgeBackground.trim())) return;
+                if (!['species', 'feats', 'proficiencies', 'background_abilities'].includes(type)) return;
                 if (type === 'species') {
                     this.speciesTraitsOpen = true;
                     if (!this.speciesTraits.length) this.addSpeciesTrait();
                 }
-                if (type === 'origin') this.originFeatOpen = true;
+                if (type === 'feats') {
+                    const origin = initialSource === 'species' ? 'species' : 'background';
+                    this.featDefaultSource = origin;
+                    if (!this.creationFeats.some(feat => feat.source === origin)) this.addCreationFeat(origin);
+                }
                 if (type === 'proficiencies') this.backgroundProficienciesOpen = true;
                 this.featureModal = type;
             },
@@ -3307,19 +4235,19 @@
                 this.featureModal = null;
             },
             get featureModalTitle() {
-                return ({ species:'Habilidades de espécie',origin:'Talento de origem',
+                return ({ species:'Habilidades de espécie',feats:'Talentos do personagem',
                     proficiencies:'Proficiências do antecedente',
                     background_abilities:'Atributos do antecedente' })[this.featureModal] || 'Configuração';
             },
             createTabs: ['identity', 'classes', 'proficiencies', 'abilities', 'vitality', 'settings'],
             goCreateTab(target) {
                 if (!this.createTabs.includes(target)) return;
+                if (this.forgeTrainingOpen) this.closeForgeTraining();
                 if ((this.createTab === 'abilities' || this.createTab === 'vitality')
                     && target !== this.createTab) this.stopForgeDice();
                 this.createTab = target;
-                if(target==='abilities' && this.abilityMethod==='rolled'
-                    && this.abilityRollHistory.some(row=>row.key===this.abilitySelected))
-                    this.$nextTick(()=>this.showAbilityRoll(this.abilitySelected));
+                if(target==='abilities' && this.abilityMethod==='rolled')
+                    this.$nextTick(()=>this.activateForgeAbility(this.abilitySelected,false));
                 if(target==='vitality' && this.hpMethod==='rolled' && this.lifeRollCount>0)
                     this.$nextTick(()=>this.showForgeLifeDice());
             },
@@ -3334,6 +4262,7 @@
                 });
             },
             nextCreateTab() {
+                if(this.createTab==='classes' && this.classLevelError)return;
                 const current = this.$refs.createForm?.querySelector('[data-create-tab=' + this.createTab + ']');
                 const invalid = [...(current?.querySelectorAll('input,select,textarea') || [])]
                     .find(field => field.willValidate && !field.checkValidity());
@@ -3360,6 +4289,9 @@
                 this.createTab = nextTab;
             },
             submitCreate(event) {
+                if (this.classLevelError) {
+                    event.preventDefault();this.createTab='classes';return;
+                }
                 if (this.abilityBonusError) {
                     event.preventDefault();
                     this.createTab='abilities';
@@ -3378,20 +4310,31 @@
                 this.reportCreateInvalid(invalid);
             },
 
-            addClass() {
-
-                if (this.classes.length < 6) {
-
-                    this.multiClass = true;
-
-                    this.classes.push({
-                        class: '', subclass: '', level: 1,
-                        hit_die: 8, spellcaster: false,
-                        spell_ability: 'wisdom', caster_type: 'full'
-                    });
-
+            classLevelLimit(index) {
+                const others=this.classes.reduce((sum,row,i)=> i===index ? sum : sum+Math.max(1,Number(row.level)||1),0);
+                return Math.max(1,20-others);
+            },
+            changeClassLevel(index,event) {
+                const row=this.classes[index];
+                if(!row)return;
+                const entered=Number(event?.target?.value);
+                if(!Number.isFinite(entered)||entered<1){
+                    // Permite limpar o campo enquanto a pessoa digita; normaliza ao sair.
+                    row.level=event?.type==='change' ? 1 : (event?.target?.value||'');
+                    return;
                 }
-
+                const limited=Math.max(1,Math.min(this.classLevelLimit(index),Math.floor(entered)));
+                row.level=limited;
+                if(event?.target)event.target.value=String(limited);
+            },
+            get classLevelError() {
+                return this.totalLevel>20 ? 'A soma das classes não pode ultrapassar o nível 20.' : '';
+            },
+            addClass() {
+                if(this.classes.length>=6 || this.totalLevel>=20)return;
+                this.multiClass=true;
+                this.classes.push({class:'',subclass:'',level:1,hit_die:8,spellcaster:false,
+                    spell_ability:'wisdom',caster_type:'full'});
             },
 
             removeClass(index) {
@@ -3563,6 +4506,7 @@
                 this.photoCropTempUrl = null;
             },
             closeCreate() {
+                if (this.forgeTrainingOpen) {this.closeForgeTraining();return;}
                 if (this.photoCropOpen) { this.closePhotoCrop(); return; }
                 if (this.featureModal) { this.closeFeatureModal(); return; }
                 this.stopForgeDice();
@@ -3571,7 +4515,8 @@
 
         }"
 
-        class="characters-index-v2 min-h-full px-5 py-7 md:px-8"
+        class="characters-index-v2 min-h-full px-5 py-5 md:px-8"
+        x-bind:class="{ 'is-compact': rosterDisplay === 'compact' }"
 
         @keydown.escape.window="closeCreate()"
         @spellbound:forge-dice-result.window="collectForgeDice($event)"
@@ -3586,7 +4531,7 @@
 
             {{-- ================================================================
                  CABEÇALHO — MESMA LINGUAGEM VISUAL DO COFRE DE NPCS
-                 Apenas título e ação de criar personagem, sem controles adicionais.
+                 Título, preferência de exibição e criação de personagem.
             ================================================================= --}}
 
             <header class="character-vault-head" aria-labelledby="character-vault-title">
@@ -3596,14 +4541,57 @@
                         <span class="character-vault-head__stroke" aria-hidden="true"></span>
                     </div>
 
-                    <div class="character-vault-head__actions">
+                    <div class="character-vault-head__actions" @keydown.escape.stop="viewSettingsOpen = false" @click.outside="viewSettingsOpen = false">
+                        <div class="character-vault-view-wrap">
+                            <button type="button" class="character-vault-action character-vault-settings"
+                                    x-on:click="viewSettingsOpen = !viewSettingsOpen"
+                                    x-bind:aria-expanded="viewSettingsOpen ? 'true' : 'false'"
+                                    aria-controls="character-roster-view-menu" aria-label="Configurar visualização dos personagens"
+                                    title="Configurar visualização">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M4 7h16M4 12h16M4 17h16"/>
+                                    <circle cx="9" cy="7" r="2" fill="#fff9ef"/><circle cx="15" cy="12" r="2" fill="#fff9ef"/><circle cx="10" cy="17" r="2" fill="#fff9ef"/>
+                                </svg>
+                                <span>Exibição</span>
+                            </button>
+                            <div id="character-roster-view-menu" class="character-vault-view-menu"
+                                 x-show="viewSettingsOpen" x-cloak
+                                 x-transition:enter="character-vault-menu-enter"
+                                 x-transition:enter-start="character-vault-menu-enter-start"
+                                 x-transition:leave="character-vault-menu-leave"
+                                 x-transition:leave-end="character-vault-menu-leave-end"
+                                 role="group" aria-label="Modo de apresentação dos personagens">
+                                <div class="character-vault-view-menu-title">Visualização dos personagens</div>
+                                <button type="button" class="character-vault-view-choice"
+                                        x-on:click="setRosterDisplay('full')"
+                                        x-bind:class="{'is-selected': rosterDisplay === 'full'}"
+                                        x-bind:aria-pressed="rosterDisplay === 'full' ? 'true' : 'false'">
+                                    <span class="character-vault-view-choice-icon" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M10 5v14M12.5 9h5M12.5 12h5M12.5 15h4"/></svg>
+                                    </span>
+                                    <span class="character-vault-view-choice-copy"><strong>Completo</strong><small>Retrato, vida e páginas do personagem</small></span>
+                                    <span class="character-vault-view-check" aria-hidden="true">✓</span>
+                                </button>
+                                <button type="button" class="character-vault-view-choice"
+                                        x-on:click="setRosterDisplay('compact')"
+                                        x-bind:class="{'is-selected': rosterDisplay === 'compact'}"
+                                        x-bind:aria-pressed="rosterDisplay === 'compact' ? 'true' : 'false'">
+                                    <span class="character-vault-view-choice-icon" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="4" width="17" height="7" rx="1.5"/><rect x="3.5" y="13" width="17" height="7" rx="1.5"/><path d="M9 4v7M9 13v7M12 7h5M12 16h5"/></svg>
+                                    </span>
+                                    <span class="character-vault-view-choice-copy"><strong>Compacto</strong><small>Mais personagens visíveis por vez</small></span>
+                                    <span class="character-vault-view-check" aria-hidden="true">✓</span>
+                                </button>
+                                <p>Esta escolha fica salva neste navegador.</p>
+                            </div>
+                        </div>
                         <button type="button" class="character-vault-action character-vault-action--primary"
-                                x-on:click="createOpen = true" aria-label="Forjar personagem" title="Forjar personagem">
+                                x-on:click="createOpen = true" aria-label="Criar personagem" title="Criar personagem">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                 stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M12 5v14M5 12h14"/>
                             </svg>
-                            <span>Forjar personagem</span>
+                            <span>Novo personagem</span>
                         </button>
                     </div>
                 </div>
@@ -3705,7 +4693,7 @@
                             text-[#755847]
                         "
                     >
-                        Forje seu primeiro personagem e deixe o Spellbound registrar o restante da jornada.
+                        Crie seu primeiro personagem e acompanhe suas aventuras no Spellbound.
                     </p>
 
                     <button
@@ -3713,17 +4701,13 @@
                         @click="createOpen = true"
                         class="character-index-create mt-5"
                     >
-                        Forjar primeiro personagem
+                        Criar primeiro personagem
                     </button>
                 </div>
 
             @else
 
-                <div
-                    class="
-                        character-roster-grid
-                    "
-                >
+                <div class="character-roster-grid" x-bind:aria-label="rosterDisplay === 'compact' ? 'Personagens em visualização compacta' : 'Personagens em visualização completa'">
                     @foreach ($characters as $character)
 
                         @php
@@ -4735,18 +5719,102 @@
                                 rosterSpellView: '{{ $preparedSpellCount > 0 ? 'prepared' : 'cantrips' }}',
                                 rosterSpellReturning: false,
                                 showSpellSlots: false,
-                                switchRoster(target) {
+                                async switchRoster(target) {
                                     if (target === this.rosterPanel || this.rosterTurning) return;
                                     const folios = ['overview', 'inventory', 'diary', 'spells'];
-                                    this.rosterReturning = folios.indexOf(target) < folios.indexOf(this.rosterPanel);
+                                    const backwards = folios.indexOf(target) < folios.indexOf(this.rosterPanel);
+                                    const body = this.$refs.rosterBody;
+                                    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                                    this.rosterReturning = backwards;
                                     this.showSpellSlots = false;
-                                    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                                    if (!body || reduced) {
                                         this.rosterPanel = target;
                                         return;
                                     }
                                     this.rosterTurning = true;
-                                    window.setTimeout(() => { this.rosterPanel = target; }, 350);
-                                    window.setTimeout(() => { this.rosterTurning = false; }, 730);
+                                    // V66.2.285: transição de pergaminho flexível, sem capturar
+                                    // o conteúdo ou girar um painel 3D gigante. A camada fica
+                                    // rigorosamente dentro da página direita do personagem.
+                                    const folio = document.createElement('div');
+                                    folio.className = 'sb-roster-285-fabric';
+                                    folio.setAttribute('aria-hidden', 'true');
+                                    folio.style.cssText =
+                                        'position:absolute!important;inset:0!important;display:block!important;'+
+                                        'pointer-events:none!important;z-index:90!important;'+
+                                        'overflow:hidden!important;border-radius:0 12px 12px 0!important;'+
+                                        'background:linear-gradient(102deg,#e8d3b7 0%,#f8eddb 18%,#fffaf0 43%,#f5e5d0 76%,#dfc5a5 100%)!important;'+
+                                        'box-shadow:inset 0 0 1px rgba(130,87,56,.25)!important;'+
+                                        'will-change:clip-path,opacity!important;';
+                                    const fold = document.createElement('div');
+                                    fold.setAttribute('aria-hidden','true');
+                                    fold.style.cssText =
+                                        'position:absolute;top:-3%;bottom:-3%;width:22%;'+
+                                        'pointer-events:none;opacity:0;'+
+                                        'background:linear-gradient(90deg,transparent 0%,rgba(123,76,46,.07) 20%,rgba(112,66,40,.19) 42%,rgba(255,255,250,.76) 58%,rgba(169,122,78,.10) 80%,transparent 100%);'+
+                                        'filter:blur(5px);will-change:left,opacity;';
+                                    folio.appendChild(fold);
+                                    try {
+                                        const insert = () => body.appendChild(folio);
+                                        if (window.Alpine?.mutateDom) window.Alpine.mutateDom(insert);
+                                        else insert();
+                                        const duration = 780;
+                                        const started = performance.now();
+                                        let switched = false;
+                                        const ease = t => t*t*(3-2*t);
+                                        // Uma borda ondulada com leve ondulação em diferentes
+                                        // alturas cria a ilusão de tecido sendo estendido.
+                                        const edgePoints = (progress, phase, entering) => {
+                                            const x = Math.max(0, Math.min(100, progress));
+                                            const amp = Math.sin(Math.PI*x/100) * 2.15;
+                                            const coords = [];
+                                            for (let i=0; i<=12; i++) {
+                                                const y = i * 100 / 12;
+                                                const wobble = amp * (Math.sin(y*.091+phase)*.74 + Math.sin(y*.047-phase*.7)*.26);
+                                                coords.push((Math.max(0,Math.min(100,x+wobble))).toFixed(2)+'% '+y.toFixed(2)+'%');
+                                            }
+                                            // Durante a entrada cobre da esquerda para a direita;
+                                            // ao sair recolhe da esquerda para a direita.
+                                            return entering
+                                                ? 'polygon(0% 0%, '+coords.join(', ')+', 0% 100%)'
+                                                : 'polygon('+coords.join(', ')+', 100% 100%, 100% 0%)';
+                                        };
+                                        await new Promise(resolve => {
+                                            const step = now => {
+                                                if (!folio.isConnected) { resolve(); return; }
+                                                const t = Math.min(1,Math.max(0,(now-started)/duration));
+                                                const entering = t < .5;
+                                                const p = entering ? ease(t/.5) : ease((t-.5)/.5);
+                                                // Ao inverter o sentido da navegação,
+                                                // espelhamos horizontalmente a ondulação.
+                                                const progress = entering ? p*100 : p*100;
+                                                const phase = t*5.8;
+                                                const clip = edgePoints(progress,phase,entering);
+                                                // A inversão visual usa scaleX somente na película;
+                                                // não existe texto que possa ficar espelhado.
+                                                folio.style.transform = backwards ? 'scaleX(-1)' : 'none';
+                                                folio.style.clipPath = clip;
+                                                const x = entering ? progress : progress;
+                                                fold.style.left = Math.max(-12,Math.min(93,x-11))+'%';
+                                                fold.style.opacity=String(Math.sin(Math.PI*(entering?p:1-p))*.72+.12);
+                                                if (!switched && t >= .5) {
+                                                    switched=true;
+                                                    this.rosterPanel=target;
+                                                }
+                                                if (t < 1) window.requestAnimationFrame(step);
+                                                else resolve();
+                                            };
+                                            window.requestAnimationFrame(step);
+                                        });
+                                        if (!switched) this.rosterPanel=target;
+                                    } catch (error) {
+                                        this.rosterPanel=target;
+                                        console.warn('[Spellbound] Transição de pergaminho:',error);
+                                    } finally {
+                                        const remove=()=>folio.remove();
+                                        if (window.Alpine?.mutateDom) window.Alpine.mutateDom(remove);
+                                        else remove();
+                                        this.rosterTurning=false;
+                                    }
                                 },
                                 switchSpellView(target) {
                                     if (target === this.rosterSpellView) return;
@@ -4763,6 +5831,38 @@
                                 {{ $statusKey === 'critical' ? 'is-critical' : '' }}
                             "
                         >
+
+                            {{-- V66.2.269 — apresentação compacta. O dossiê completo segue montado e intacto. --}}
+                            <div class="character-roster-compact">
+                                <a class="character-roster-compact-photo" href="{{ route('characters.show', $character) }}"
+                                   aria-label="Abrir ficha de {{ $character->name }}">
+                                    @if ($character->image_path)
+                                        <img src="{{ Storage::url($character->image_path) }}"
+                                             alt="Retrato de {{ $character->name }}" loading="lazy" decoding="async">
+                                    @else
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+                                            <circle cx="12" cy="8" r="4"/><path d="M4 22c0-5 3-8 8-8s8 3 8 8"/>
+                                        </svg>
+                                    @endif
+                                </a>
+                                <div class="character-roster-compact-main">
+                                    <div class="character-roster-compact-heading">
+                                        <a href="{{ route('characters.show', $character) }}" class="character-roster-compact-name">{{ $character->name }}</a>
+                                        <span class="character-roster-compact-level" title="Nível {{ $character->level }}">Nv. {{ $character->level }}</span>
+                                    </div>
+                                    <p class="character-roster-compact-class" title="{{ $classSummary }}">{{ $classSummary }}</p>
+                                    <p class="character-roster-compact-origin" title="{{ $character->species ?? 'Espécie não definida' }} · {{ $character->background ?? 'Antecedente não definido' }}">
+                                        {{ $character->species ?? 'Espécie não definida' }} <span aria-hidden="true">·</span> {{ $character->background ?? 'Antecedente não definido' }}
+                                    </p>
+                                    <div class="character-roster-compact-metrics">
+                                        <span class="character-roster-compact-metric" title="Pontos de vida atuais / máximos">PV <strong>{{ $displayHpCurrent }}/{{ $usableMaxHp }}</strong></span>
+                                        <span class="character-roster-compact-metric" title="Classe de Armadura">CA <strong>{{ $armorClass }}</strong></span>
+                                        <span class="character-roster-compact-status {{ $statusKey }}" title="Estado: {{ $status }}">
+                                            <i class="character-roster-status-dot {{ $statusKey }}" aria-hidden="true"></i>{{ $status }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
 
                             {{-- RETRATO --}}
                             <div class="character-roster-portrait">
@@ -4862,12 +5962,12 @@
 
 
                             {{-- DOSSIÊ --}}
-                            <div class="character-roster-body"
+                            <div class="character-roster-body" x-ref="rosterBody"
                                  x-bind:class="{ 'is-leaf-turning': rosterTurning, 'is-leaf-reverse': rosterReturning }"
                                  x-bind:aria-busy="rosterTurning ? 'true' : 'false'">
 
                                 {{-- Uma folha de pergaminho percorre esta página durante a troca; o retrato e os marcadores ficam estáveis. --}}
-                                <span class="character-roster-turn-sheet" aria-hidden="true"></span>
+                                <div class="character-roster-turn-sheet" aria-hidden="true"></div>
                                 <span class="character-roster-turn-crease" aria-hidden="true"></span>
 
                                 {{-- A identidade começa pelo nome; as demais informações acompanham a leitura. --}}
@@ -5009,7 +6109,7 @@
                                                 </div>
                                                 <div class="character-roster-stat character-roster-stat-speed">
                                                     <span>Movimento</span>
-                                                    <strong>{{ $speed > 0 ? $speed . ' ft.' : '—' }}</strong>
+                                                    <strong>{{ $speed > 0 ? $speed . ' ft' : '—' }}</strong>
                                                     
                                                 </div>
                                             </div>
@@ -5288,7 +6388,7 @@
             @keydown.escape.stop="closeCreate()"
         >
             <div class="sb-create-backdrop"></div>
-            <section class="sb-create-window" :class="{ 'sb-create-child-dialog-open': featureModal !== null || photoCropOpen }" x-show="createOpen" x-transition.opacity.duration.180ms>
+            <section class="sb-create-window" :class="{ 'sb-create-child-dialog-open': featureModal !== null || photoCropOpen || forgeTrainingOpen }" x-show="createOpen" x-transition.opacity.duration.180ms>
                 <header class="sb-create-head">
                     <div class="sb-create-heading">
                         <h2 id="sb-create-title">Novo Personagem</h2>
@@ -5367,7 +6467,10 @@
                                                 <button type="button" class="sb-create-field-action" @click="openFeatureModal('species')">
                                                     Traços <em x-show="speciesTraits.filter(t => t.name.trim()).length > 0" x-text="speciesTraits.filter(t => t.name.trim()).length"></em>
                                                 </button>
-                                                <button type="button" class="sb-create-info-wrap" data-tooltip="Os traços de espécie são opcionais agora. Você poderá adicioná-los, detalhá-los ou editá-los depois em Traços &amp; Talentos, na ficha." title="Traços opcionais: você pode completar depois na ficha." aria-label="Ajuda sobre os traços de espécie: você poderá acrescentá-los e editá-los depois na ficha.">?</button>
+                                                <button type="button" class="sb-create-field-action" @click="openFeatureModal('feats','species')">
+                                                    Talentos <em x-show="speciesFeatCount > 0" x-text="speciesFeatCount"></em>
+                                                </button>
+                                                <button type="button" class="sb-create-info-wrap" data-tooltip="Adicione traços e talentos concedidos pela espécie. Você poderá complementar ou alterar essas informações depois na ficha." title="Traços e talentos opcionais: podem ser editados depois." aria-label="Ajuda sobre traços e talentos da espécie.">?</button>
                                             </span>
                                         </div>
                                         <input type="text" name="species" x-model="forgeSpecies" maxlength="80" required placeholder="Ex.: Elfa (Drow)">
@@ -5398,12 +6501,14 @@
                                         <div class="sb-create-field-labelrow">
                                             <span>Antecedente</span>
                                             <span class="sb-create-field-actions" x-show="!!forgeBackground.trim()" x-cloak>
-                                                <button type="button" class="sb-create-field-action" @click="openFeatureModal('origin')">Talento</button>
+                                                <button type="button" class="sb-create-field-action" @click="openFeatureModal('feats','background')">
+                                                    Talentos <em x-show="backgroundFeatCount > 0" x-text="backgroundFeatCount"></em>
+                                                </button>
                                                 <button type="button" class="sb-create-field-action" @click="openFeatureModal('background_abilities')">Atributos <em x-show="originAbilityMode!=='none'">+3</em></button>
                                                 <button type="button" class="sb-create-field-action" @click="openFeatureModal('proficiencies')">
                                                     Proficiências <em x-show="backgroundProficiencyCount > 0" x-text="backgroundProficiencyCount"></em>
                                                 </button>
-                                                <button type="button" class="sb-create-info-wrap" data-tooltip="Talento de origem e proficiências são opcionais neste momento. Poderão ser cadastrados ou alterados depois, nas áreas de Traços &amp; Talentos e Treinamentos &amp; Proficiências." title="Talentos e proficiências poderão ser completados depois na ficha." aria-label="Ajuda sobre antecedente: talentos e proficiências podem ser completados depois na ficha.">?</button>
+                                                <button type="button" class="sb-create-info-wrap" data-tooltip="Configure talentos, bônus de atributos e proficiências concedidos pelo antecedente. Tudo poderá ser complementado depois na ficha." title="Talentos e proficiências poderão ser completados depois na ficha." aria-label="Ajuda sobre antecedente: talentos e proficiências podem ser completados depois na ficha.">?</button>
                                             </span>
                                         </div>
                                         <input type="text" name="background" x-model="forgeBackground" maxlength="120" required placeholder="Ex.: Eremita">
@@ -5419,152 +6524,102 @@
 
                         {{-- 02 — CLASSES --}}
                         <section class="sb-create-view" data-create-tab="classes" x-show="createTab === 'classes'" x-cloak>
-                            <div class="sb-create-section-head">
-                                <div><small>SEGUNDA ETAPA</small><h3>Classes e nível</h3><p>Escolha a classe inicial e, se necessário, adicione multiclasses.</p></div>
+                            <div class="sb-create-section-head sb-create-compact-heading">
+                                <div><h3>Classes e nível</h3><p>Defina sua classe, o nível e as características de cada multiclasse.</p></div>
                                 <span class="sb-create-section-folio">II / VI</span>
                             </div>
-                            <div class="sb-create-class-list">
-                                <template x-for="(item,index) in classes" :key="index">
-                                    <article class="sb-create-class-card">
-                                        <header class="sb-create-class-top">
-                                            <div class="sb-create-class-identity">
-                                                <span class="sb-create-class-seal" x-text="index + 1"></span>
-                                                <div><strong x-text="index===0 ? 'Classe inicial' : 'Multiclasse '+(index+1)"></strong>
-                                                    <small x-text="item.class?.trim() || 'Defina uma classe'"></small></div>
+                            <div class="sb-create-classes-workspace">
+                                <div class="sb-create-class-list">
+                                    <template x-for="(item,index) in classes" :key="index">
+                                        <article class="sb-create-class-card">
+                                            <header class="sb-create-class-top">
+                                                <div class="sb-create-class-identity">
+                                                    <div>
+                                                        <strong x-text="index===0 ? 'Classe inicial' : 'Multiclasse '+(index+1)"></strong>
+                                                        <small x-text="item.class?.trim() || 'Informe o nome da classe'"></small>
+                                                    </div>
+                                                </div>
+                                                <div class="sb-create-class-top-actions">
+                                                    <button type="button" x-show="classes.length > 1" @click="removeClass(index)" class="sb-create-class-remove">Remover</button>
+                                                </div>
+                                            </header>
+                                            <div class="sb-create-class-card-body">
+                                                <div class="sb-create-class-primary">
+                                                    <span class="sb-create-class-group-label">Dados da classe</span>
+                                                    <div class="sb-create-class-fields">
+                                                        <label class="sb-create-field"><span>Classe</span><input type="text" :name="`classes[${index}][class]`" x-model="item.class" required maxlength="80" placeholder="Ex.: Guerreiro"></label>
+                                                        <label class="sb-create-field"><span>Subclasse</span><input type="text" :name="`classes[${index}][subclass]`" x-model="item.subclass" maxlength="80" placeholder="Se houver"></label>
+                                                        <label class="sb-create-field sb-create-class-level"><span>Nível</span><input type="number" :name="`classes[${index}][level]`" x-model.number="item.level" required min="1"
+                                                                                             :max="classLevelLimit(index)" @input="changeClassLevel(index,$event)" @change="changeClassLevel(index,$event)"
+                                                                                             :aria-label="'Nível da '+(item.class || 'classe '+(index+1))+'; máximo disponível '+classLevelLimit(index)"></label>
+                                                    </div>
+                                                </div>
+                                                <div class="sb-create-class-secondary">
+                                                    <span class="sb-create-class-group-label">Características da classe</span>
+                                                    <div class="sb-create-class-options">
+                                                        <label class="sb-create-field"><span>Dado de Vida</span>
+                                                            <select :name="`classes[${index}][hit_die]`" x-model.number="item.hit_die">
+                                                                <option value="6">d6</option><option value="8">d8</option><option value="10">d10</option><option value="12">d12</option>
+                                                            </select>
+                                                        </label>
+                                                        <label class="sb-create-caster-choice" :class="{'is-on':item.spellcaster}">
+                                                            <input type="checkbox" :name="`classes[${index}][spellcaster]`" value="1" x-model="item.spellcaster">
+                                                            <span>Classe conjuradora</span>
+                                                        </label>
+                                                    </div>
+                                                    <div class="sb-create-class-caster" x-show="item.spellcaster" x-transition.opacity.duration.150ms x-cloak>
+                                                        <label class="sb-create-field"><span>Atributo de conjuração</span>
+                                                            <select :name="`classes[${index}][spell_ability]`" x-model="item.spell_ability" :disabled="!item.spellcaster">
+                                                                <option value="intelligence">Inteligência</option><option value="wisdom">Sabedoria</option><option value="charisma">Carisma</option>
+                                                                <option value="strength">Força</option><option value="dexterity">Destreza</option><option value="constitution">Constituição</option>
+                                                            </select>
+                                                        </label>
+                                                        <label class="sb-create-field"><span>Progressão de espaços</span>
+                                                            <select :name="`classes[${index}][caster_type]`" x-model="item.caster_type" :disabled="!item.spellcaster">
+                                                                <option value="full">Completa</option><option value="half">Metade</option><option value="half_up">Metade (arredonda para cima)</option>
+                                                                <option value="third">Um terço</option><option value="pact">Pacto</option><option value="custom">Personalizada</option>
+                                                            </select>
+                                                        </label>
+                                                        <p>Você poderá ajustar a conjuração no Grimório.</p>
+                                                    </div>
+                                                </div>
                                             </div>
-                                            <div class="sb-create-class-top-actions">
-                                                <button type="button" x-show="classSuggestion(item) !== null" @click="applyClassSuggestion(item)" title="Aplicar apenas dado de vida e conjuração sugeridos">Usar sugestão</button>
-                                                <button type="button" x-show="classes.length > 1" @click="removeClass(index)" class="sb-create-class-remove">Remover</button>
-                                            </div>
-                                        </header>
-                                        <div class="sb-create-class-fields">
-                                            <label class="sb-create-field"><span>Classe</span><input type="text" :name="`classes[${index}][class]`" x-model="item.class" required maxlength="80" placeholder="Ex.: Guerreiro"></label>
-                                            <label class="sb-create-field"><span>Subclasse</span><input type="text" :name="`classes[${index}][subclass]`" x-model="item.subclass" maxlength="80" placeholder="Se houver"></label>
-                                            <label class="sb-create-field sb-create-class-level"><span>Nível</span><input type="number" :name="`classes[${index}][level]`" x-model.number="item.level" required min="1" max="20"></label>
-                                        </div>
-                                        <div class="sb-create-class-options">
-                                            <label class="sb-create-field"><span>Dado de Vida</span>
-                                                <select :name="`classes[${index}][hit_die]`" x-model.number="item.hit_die">
-                                                    <option value="6">d6</option><option value="8">d8</option><option value="10">d10</option><option value="12">d12</option>
-                                                </select>
-                                            </label>
-                                            <label class="sb-create-caster-choice" :class="{'is-on':item.spellcaster}">
-                                                <input type="checkbox" :name="`classes[${index}][spellcaster]`" value="1" x-model="item.spellcaster">
-                                                <span>Classe conjuradora</span>
-                                            </label>
-                                        </div>
-                                        <div class="sb-create-class-caster" x-show="item.spellcaster" x-cloak>
-                                            <label class="sb-create-field"><span>Atributo de conjuração</span>
-                                                <select :name="`classes[${index}][spell_ability]`" x-model="item.spell_ability" :disabled="!item.spellcaster">
-                                                    <option value="intelligence">Inteligência</option><option value="wisdom">Sabedoria</option><option value="charisma">Carisma</option>
-                                                    <option value="strength">Força</option><option value="dexterity">Destreza</option><option value="constitution">Constituição</option>
-                                                </select>
-                                            </label>
-                                            <label class="sb-create-field"><span>Progressão de espaços</span>
-                                                <select :name="`classes[${index}][caster_type]`" x-model="item.caster_type" :disabled="!item.spellcaster">
-                                                    <option value="full">Completa</option><option value="half">Metade</option><option value="half_up">Metade (arredonda para cima)</option>
-                                                    <option value="third">Um terço</option><option value="pact">Pacto</option><option value="custom">Personalizada</option>
-                                                </select>
-                                            </label>
-                                            <p>As configurações detalhadas de conjuração poderão ser ajustadas no Grimório da ficha.</p>
-                                        </div>
-                                    </article>
-                                </template>
-                            </div>
-                            <button type="button" class="sb-create-add-class" @click="addClass()" x-show="classes.length < 6">+ Adicionar multiclasse</button>
-                            <div class="sb-create-class-summary" aria-live="polite">
-                                <span>Nível total</span>
-                                <strong x-text="totalLevel"></strong>
-                                <span class="sb-create-class-summary-limit">/ 20</span>
-                                <small>Soma das classes cadastradas</small>
-                            </div>
-                            <div class="sb-create-class-proficiency">
-                                <div class="sb-create-class-proficiency-copy">
-                                    <span>BÔNUS DE PROFICIÊNCIA</span>
-                                    <strong x-text="'+' + effectiveProficiency"></strong>
-                                    <small>Calculado pelo nível total. Personalize somente se necessário.</small>
+                                        </article>
+                                    </template>
                                 </div>
-                                <label class="sb-create-prof-custom-switch"><input type="checkbox" name="custom_prof_enabled" value="1" x-model="customProfEnabled"><span>Personalizar</span></label>
-                                <label class="sb-create-field sb-create-prof-custom-field" x-show="customProfEnabled" x-cloak>
-                                    <span>Bônus</span><input type="number" name="proficiency_bonus" min="0" max="20" step="1" x-model.number="customProfValue" :disabled="!customProfEnabled" :required="customProfEnabled" aria-label="Bônus de proficiência personalizado">
-                                </label>
+                                <button type="button" class="sb-create-add-class" @click="addClass()" x-show="classes.length < 6" :disabled="totalLevel>=20" :title="totalLevel>=20 ? 'O limite de 20 níveis já foi alcançado' : 'Adicionar uma multiclasse'">+ Adicionar multiclasse</button>
+                                <div class="sb-create-class-overview">
+                                    <div class="sb-create-class-summary" aria-live="polite" :class="{'is-invalid':totalLevel>20}">
+                                        <span>Nível total</span>
+                                        <div class="sb-create-class-summary-value"><strong x-text="totalLevel"></strong><span>/ 20</span></div>
+                                        <small x-show="!classLevelError">Soma dos níveis das classes</small>
+                                        <small x-show="classLevelError" x-text="classLevelError" class="sb-forge-class-error" role="alert" x-cloak></small>
+                                    </div>
+                                    <div class="sb-create-class-proficiency">
+                                        <div class="sb-create-class-proficiency-copy">
+                                            <span>Bônus de proficiência</span>
+                                            <strong x-text="'+' + effectiveProficiency"></strong>
+                                            <small x-show="!customProfEnabled">Calculado pelo nível total</small>
+                                            <small x-show="customProfEnabled" x-cloak>Valor personalizado</small>
+                                        </div>
+                                        <div class="sb-create-class-proficiency-controls">
+                                            <label class="sb-create-prof-custom-switch"><input type="checkbox" name="custom_prof_enabled" value="1" x-model="customProfEnabled"><span>Personalizar</span></label>
+                                            <label class="sb-create-field sb-create-prof-custom-field" x-show="customProfEnabled" x-cloak>
+                                                <span>Bônus</span><input type="number" name="proficiency_bonus" min="0" max="20" step="1" x-model.number="customProfValue" :disabled="!customProfEnabled" :required="customProfEnabled" aria-label="Bônus de proficiência personalizado">
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </section>
 
-                        {{-- 03 — PROFICIÊNCIAS: classe + antecedente, sem duplicar registros. --}}
+                        {{-- 03 — PROFICIÊNCIAS: mesmo componente visual do editor da ficha. --}}
                         <section class="sb-create-view" data-create-tab="proficiencies" x-show="createTab === 'proficiencies'" x-cloak>
                             <div class="sb-create-section-head sb-create-compact-heading">
-                                <div><h3>Treinamentos & Proficiências</h3><p>Registre o que sua classe e seu antecedente concedem. Você poderá editar tudo na ficha.</p></div>
+                                <div><h3>Treinamentos &amp; Proficiências</h3><p>Selecione os treinamentos e registre a expertise do personagem.</p></div>
                                 <span class="sb-create-section-folio">III / VI</span>
                             </div>
-                            <div class="sb-create-proficiency-stage sb-create-proficiency-stage--unified">
-                                <div class="sb-create-proficiency-main">
-                                    <p class="sb-create-proficiency-hint">Configure perícias e treinamentos em um único lugar. É possível adicionar nomes personalizados e definir o atributo das ferramentas e veículos.</p>
-                                    <div class="sb-create-proficiency-editor sb-create-proficiency-editor--unified">
-                                        <details class="sb-create-proficiency-group" open>
-                                            <summary>Perícias e expertise <small>Escolha o nível de treinamento</small></summary>
-                                            <div class="sb-create-skill-grid">
-                                                @foreach ($forgeBackgroundSkillOptions as $skillKey => $skillLabel)
-                                                    <label class="sb-create-skill-line">
-                                                        <span>{{ $skillLabel }}</span>
-                                                        <select :value="skillTrainingLevel('{{ $skillKey }}')" @change="setSkillTrainingLevel('{{ $skillKey }}',$event.target.value)" aria-label="Treinamento em {{ $skillLabel }}">
-                                                            <option value="none">Nenhum</option>
-                                                            <option value="proficient">Proficiência</option>
-                                                            <option value="expertise">Expertise</option>
-                                                        </select>
-                                                    </label>
-                                                @endforeach
-                                            </div>
-                                        </details>
-                                        @foreach ($forgeBackgroundTrainingOptions as $trainingType => $definition)
-                                            <details class="sb-create-proficiency-group">
-                                                <summary>{{ $definition['title'] }} <small>Selecione ou escreva um nome</small></summary>
-                                                <div class="sb-create-proficiency-options">
-                                                    @foreach ($definition['options'] as $option)
-                                                        <label class="sb-create-proficiency-check">
-                                                            <input type="checkbox" :checked="trainingChecked('{{ $trainingType }}', @js($option))" @change="toggleTraining('{{ $trainingType }}', @js($option), $event.target.checked)">
-                                                            <span>{{ $option }}</span>
-                                                        </label>
-                                                    @endforeach
-                                                </div>
-                                                <div class="sb-create-training-inline">
-                                                    <div class="sb-create-training-inline-title"><strong>Opções personalizadas</strong><button type="button" @click="addClassTraining('{{ $trainingType }}')" :disabled="classCustomTrainings.length >= 30">+ Adicionar</button></div>
-                                                    <template x-for="(entry,index) in classCustomTrainings" :key="index">
-                                                        <template x-if="entry.type === '{{ $trainingType }}'">
-                                                            <div class="sb-create-training-inline-row">
-                                                                <input type="hidden" :name="`class_custom_trainings[${index}][type]`" :value="entry.type">
-                                                                <input type="text" :name="`class_custom_trainings[${index}][name]`" x-model="entry.name" maxlength="120" placeholder="Escreva o nome" aria-label="Nome do treinamento personalizado">
-                                                                @if (in_array($trainingType, ['tool_proficiency','vehicle_proficiency'], true))
-                                                                    <select :name="`class_custom_trainings[${index}][roll_ability]`" x-model="entry.roll_ability" aria-label="Atributo de rolagem">
-                                                                        <option value="">Atributo automático</option>
-                                                                        @foreach ($forgeAbilityNames as $abilityKey => $abilityLabel)
-                                                                            <option value="{{ $abilityKey }}">{{ $abilityLabel }}</option>
-                                                                        @endforeach
-                                                                    </select>
-                                                                @endif
-                                                                <button type="button" @click="classCustomTrainings.splice(index,1)" title="Remover treinamento" aria-label="Remover treinamento personalizado">×</button>
-                                                            </div>
-                                                        </template>
-                                                    </template>
-                                                </div>
-                                            </details>
-                                        @endforeach
-                                    </div>
-                                    <template x-for="key in classSkills" :key="key"><input type="hidden" name="class_skills[]" :value="key"></template>
-                                    <template x-for="key in expertiseSkills" :key="key"><input type="hidden" name="skill_expertise[]" :value="key"></template>
-                                    @foreach ($forgeBackgroundTrainingOptions as $trainingType => $definition)
-                                        <template x-for="name in classTrainings.{{ $trainingType }}" :key="name"><input type="hidden" name="class_trainings[{{ $trainingType }}][]" :value="name"></template>
-                                    @endforeach
-                                </div>
-                                <aside class="sb-create-proficiency-overview sb-create-proficiency-overview--unified">
-                                    <h4>Sua formação</h4>
-                                    <p><strong x-text="uniqueSkillCount"></strong> perícias treinadas</p>
-                                    <p><strong x-text="expertiseCount"></strong> com expertise</p>
-                                    <p>As escolhas do antecedente feitas em Identidade aparecem aqui automaticamente.</p>
-                                    <button type="button" @click="openFeatureModal('proficiencies')" :disabled="!forgeBackground.trim()">Editar proficiências do antecedente</button>
-                                    <p>Personagens de nível alto podem receber expertise conforme suas características. Você pode completar os detalhes na ficha.</p>
-                                </aside>
-                            </div>
+                            @include('characters.components.forge-training-editor')
                         </section>
 
                         {{-- 04 — ATRIBUTOS: conjunto padrão, rolagem ou valores manuais. --}}
@@ -5589,9 +6644,9 @@
                                             <span>Defina os valores iniciais; o bônus do antecedente aparece separado.</span>
                                         </div>
                                         <div class="sb-create-ability-modes" role="group" aria-label="Método de geração dos atributos">
-                                            <button type="button" :class="{'is-active':abilityMethod === 'standard'}" @click="useStandardAbilities()" :disabled="abilityRollBusy">Padrão</button>
-                                            <button type="button" :class="{'is-active':abilityMethod === 'rolled'}" @click="openAbilityDiceTray()" :disabled="abilityRollBusy && abilityMethod !== 'rolled'">Rolar 4d6</button>
-                                            <button type="button" :class="{'is-active':abilityMethod === 'manual'}" @click="setAbilityMethod('manual')" :disabled="abilityRollBusy">Manual</button>
+                                            <button type="button" :class="{'is-active':abilityMethod === 'standard'}" @click="useStandardAbilities()" :disabled="forgeDiceInFlight">Padrão</button>
+                                            <button type="button" :class="{'is-active':abilityMethod === 'rolled'}" @click="openAbilityDiceTray()" :disabled="forgeDiceInFlight">Rolar 4d6</button>
+                                            <button type="button" :class="{'is-active':abilityMethod === 'manual'}" @click="setAbilityMethod('manual')" :disabled="forgeDiceInFlight">Manual</button>
                                         </div>
                                     </div>
                                     <input type="hidden" name="ability_generation_method" :value="abilityMethod">
@@ -5603,12 +6658,21 @@
                                         <template x-for="value in standardRemaining" :key="value"><strong x-text="value"></strong></template>
                                         <em x-show="standardRemaining.length === 0">Todos utilizados. Libere algum para trocar.</em>
                                     </div>
-                                    <div class="sb-create-abilities-status-row" x-show="abilityMethod === 'rolled' && (abilityRollBusy || abilityRollError)" x-cloak>
-                                        <div class="sb-create-ability-progress-inline" x-show="abilityRollBusy" x-cloak>
-                                            <span>Rolando <b x-text="abilityName(forgeTarget)"></b> · <b x-text="forgePendingFaces.length + '/4'"></b></span>
-                                            <button type="button" @click="resetForgeFour()" :disabled="forgeDiceInFlight">Recomeçar</button>
-                                            <button type="button" @click="stopForgeDice()" aria-label="Cancelar rolagem">Cancelar</button>
-                                        </div>
+                                    <div class="sb-create-ability-guidance" x-show="abilityMethod === 'rolled'" x-cloak aria-live="polite">
+                                        <span x-show="abilityRollBusy" x-cloak>
+                                            <b x-text="abilityName(forgeTarget)"></b> · <b x-text="forgePendingFaces.length + ' de 4 dados'"></b>
+                                            <small>Arraste os dados da bandeja para a tela. Você pode mudar para Manual e retomar depois.</small>
+                                        </span>
+                                        <span x-show="!abilityRollBusy && lastFinishedAbility" x-cloak>
+                                            <b x-text="abilityName(lastFinishedAbility) + ' concluída'"></b>
+                                            <small x-text="nextAbilityToRoll ? 'Continue com ' + abilityName(nextAbilityToRoll) + '.' : 'Os seis atributos foram rolados.'"></small>
+                                        </span>
+                                        <span x-show="!abilityRollBusy && !lastFinishedAbility" x-cloak>
+                                            <small>Escolha um atributo na tabela para retirar seus quatro d6.</small>
+                                        </span>
+                                        <button type="button" class="sb-create-ability-next-action" x-show="!abilityRollBusy && nextAbilityToRoll" x-cloak
+                                            @click="continueForgeAbilityRoll()" :disabled="forgeDiceInFlight"
+                                            x-text="'Próximo: ' + abilityName(nextAbilityToRoll) + ' →'"></button>
                                         <p class="sb-create-life-error" role="alert" x-show="abilityRollError" x-text="abilityRollError" x-cloak></p>
                                     </div>
                                     <div class="sb-create-attribute-breakdown" x-show="forgeBackground.trim()" x-cloak>
@@ -5645,12 +6709,12 @@
                                                         <div class="sb-create-ability-table-actions">
                                                         <button type="button" class="sb-create-ability-table-action" x-show="abilityMethod === 'rolled' && abilityRollHistory.some(item=>item.key==='{{ $abilityKey }}')" x-cloak
                                                                 @click="showAbilityRoll('{{ $abilityKey }}')"
-                                                                :disabled="abilityRollBusy" title="Rever as quatro faces e suas posições">Ver dados</button>
+                                                                :disabled="forgeDiceInFlight" title="Rever as quatro faces e suas posições">Ver dados</button>
                                                         <button type="button" class="sb-create-ability-table-action" x-show="abilityMethod === 'standard' && abilityStandardSelections.{{ $abilityKey }} !== null" x-cloak
                                                                 @click="assignStandardAbility('{{ $abilityKey }}','')" title="Devolver ao conjunto padrão">Liberar</button>
                                                         <button type="button" class="sb-create-ability-table-action" x-show="abilityMethod === 'rolled'" x-cloak
                                                                 @click="rollAbilityScore('{{ $abilityKey }}')"
-                                                                :disabled="abilityRollBusy && abilitySelected !== '{{ $abilityKey }}'"
+                                                                :disabled="forgeDiceInFlight"
                                                                 x-text="abilityRollBusy && abilitySelected === '{{ $abilityKey }}' ? 'Na mesa' : (abilityRollHistory.some(item => item.key === '{{ $abilityKey }}') ? 'Rerolar' : 'Rolar')"
                                                                 :title="'Abrir a bandeja de 4d6 para {{ $abilityLabel }}'"></button>
                                                         <span class="sb-create-ability-table-readonly" x-show="abilityMethod === 'manual'" x-cloak>Editar valor</span>
@@ -5811,7 +6875,7 @@
                         <div class="sb-create-feature-backdrop" @click="closeFeatureModal()"></div>
                         <section class="sb-create-feature-dialog" role="dialog" aria-modal="true" aria-label="Informações opcionais do personagem" @click.stop>
                             <header class="sb-create-feature-header">
-                                <div><small x-text="featureModal === 'species' ? forgeSpecies : forgeBackground"></small><h3 x-text="featureModalTitle"></h3></div>
+                                <div><small x-text="featureModal === 'species' ? forgeSpecies : (featureModal === 'feats' ? 'Espécie e antecedente' : forgeBackground)"></small><h3 x-text="featureModalTitle"></h3></div>
                                 <button type="button" @click="closeFeatureModal()" aria-label="Fechar janela">×</button>
                             </header>
                             <div class="sb-create-feature-body">
@@ -5825,9 +6889,24 @@
                                     </template>
                                     <button type="button" class="sb-create-add-trait" x-show="speciesTraits.length < 12" @click="addSpeciesTrait()">+ Adicionar outro traço</button>
                                 </div>
-                                <div x-show="featureModal === 'origin'" data-create-feature="origin" x-cloak>
-                                    <label class="sb-create-field"><span>Nome do talento</span><input type="text" name="origin_feat[name]" x-model="originFeat.name" :disabled="!forgeBackground.trim() || (featureModal !== 'origin' && !originFeat.name.trim())" maxlength="120" placeholder="Ex.: Sortudo"></label>
-                                    <label class="sb-create-field"><span>Descrição (opcional)</span><textarea name="origin_feat[description]" x-model="originFeat.description" :disabled="!forgeBackground.trim() || (featureModal !== 'origin' && !originFeat.name.trim())" maxlength="30000" rows="3" placeholder="Benefício concedido pelo antecedente"></textarea></label>
+                                <div x-show="featureModal === 'feats'" data-create-feature="feats" class="sb-create-feats-editor" x-cloak>
+                                    <p class="sb-create-feats-help">Registre os talentos concedidos pela espécie ou pelo antecedente. Você poderá complementá-los na ficha.</p>
+                                    <template x-for="(feat,index) in creationFeats" :key="index">
+                                        <div class="sb-create-trait-editor sb-create-feat-card">
+                                            <div class="sb-create-trait-title"><strong x-text="'Talento ' + (index + 1)"></strong><button type="button" @click="removeCreationFeat(index)">Remover</button></div>
+                                            <div class="sb-create-feat-grid">
+                                                <label class="sb-create-field"><span>Concedido por</span>
+                                                    <select :name="`creation_feats[${index}][source]`" x-model="feat.source" :disabled="!feat.name.trim() && featureModal !== 'feats'">
+                                                        <option value="species" :disabled="!forgeSpecies.trim()">Espécie</option>
+                                                        <option value="background" :disabled="!forgeBackground.trim()">Antecedente</option>
+                                                    </select>
+                                                </label>
+                                                <label class="sb-create-field"><span>Nome do talento</span><input type="text" :name="`creation_feats[${index}][name]`" x-model="feat.name" :disabled="!(feat.source === 'species' ? forgeSpecies.trim() : forgeBackground.trim()) || (!feat.name.trim() && featureModal !== 'feats')" maxlength="120" placeholder="Nome do talento"></label>
+                                            </div>
+                                            <label class="sb-create-field"><span>Descrição (opcional)</span><textarea :name="`creation_feats[${index}][description]`" x-model="feat.description" :disabled="!feat.name.trim()" maxlength="30000" rows="2" placeholder="Descreva o benefício, se desejar"></textarea></label>
+                                        </div>
+                                    </template>
+                                    <button type="button" class="sb-create-feat-add" x-show="creationFeats.length < 16" @click="addCreationFeat()">+ Adicionar talento</button>
                                 </div>
                                 <div x-show="featureModal === 'background_abilities'" data-create-feature="background_abilities" x-cloak>
                                     <p class="sb-create-modal-summary">Escolha os três atributos contemplados por este antecedente personalizado e como distribuir os três pontos. Limite final: 20.</p>
@@ -5866,57 +6945,6 @@
                                     </div>
                                     <p class="sb-create-ability-validation" x-show="abilityBonusError" x-text="abilityBonusError" x-cloak></p>
                                 </div>
-                                <div x-show="featureModal === 'proficiencies'" data-create-feature="proficiencies" x-cloak>
-                                    <div class="sb-create-proficiency-editor">
-                                            <details class="sb-create-proficiency-group" open>
-                                                <summary>Perícias <small>Selecione as concedidas pelo antecedente</small></summary>
-                                                <div class="sb-create-proficiency-options">
-                                                    @foreach ($forgeBackgroundSkillOptions as $skillKey => $skillLabel)
-                                                        <label class="sb-create-proficiency-check">
-                                                            <input type="checkbox" name="background_skills[]" value="{{ $skillKey }}" x-model="backgroundSkills" @change="syncExpertiseSkills()" :disabled="!forgeBackground.trim()">
-                                                            <span>{{ $skillLabel }}</span>
-                                                        </label>
-                                                    @endforeach
-                                                </div>
-                                            </details>
-                                            @foreach ($forgeBackgroundTrainingOptions as $trainingType => $definition)
-                                                <details class="sb-create-proficiency-group">
-                                                    <summary>{{ $definition['title'] }}</summary>
-                                                    <div class="sb-create-proficiency-options">
-                                                        @foreach ($definition['options'] as $option)
-                                                            <label class="sb-create-proficiency-check">
-                                                                <input type="checkbox" name="background_trainings[{{ $trainingType }}][]" value="{{ $option }}" x-model="backgroundTrainings.{{ $trainingType }}" :disabled="!forgeBackground.trim()">
-                                                                <span>{{ $option }}</span>
-                                                            </label>
-                                                        @endforeach
-                                                    </div>
-                                                    <div class="sb-create-training-inline">
-                                                        <div class="sb-create-training-inline-title"><strong>Opções personalizadas</strong>
-                                                            <button type="button" @click="addBackgroundTraining('{{ $trainingType }}')" :disabled="!forgeBackground.trim() || backgroundCustomTrainings.length >= 30">+ Adicionar</button>
-                                                        </div>
-                                                        <template x-for="(entry,index) in backgroundCustomTrainings" :key="index">
-                                                            <template x-if="entry.type === '{{ $trainingType }}'">
-                                                                <div class="sb-create-training-inline-row">
-                                                                    <input type="hidden" :name="`background_custom_trainings[${index}][type]`" :value="entry.type" :disabled="!forgeBackground.trim()">
-                                                                    <input type="text" :name="`background_custom_trainings[${index}][name]`" x-model="entry.name" maxlength="120" :disabled="!forgeBackground.trim()" placeholder="Escreva o nome" aria-label="Nome do treinamento do antecedente">
-                                                                    @if (in_array($trainingType, ['tool_proficiency','vehicle_proficiency'], true))
-                                                                        <select :name="`background_custom_trainings[${index}][roll_ability]`" x-model="entry.roll_ability" :disabled="!forgeBackground.trim()" aria-label="Atributo de rolagem">
-                                                                            <option value="">Atributo automático</option>
-                                                                            @foreach ($forgeAbilityNames as $abilityKey => $abilityLabel)
-                                                                                <option value="{{ $abilityKey }}">{{ $abilityLabel }}</option>
-                                                                            @endforeach
-                                                                        </select>
-                                                                    @endif
-                                                                    <button type="button" @click="backgroundCustomTrainings.splice(index,1)" title="Remover treinamento" aria-label="Remover treinamento do antecedente">×</button>
-                                                                </div>
-                                                            </template>
-                                                        </template>
-                                                    </div>
-                                                </details>
-                                            @endforeach
-                                    </div>
-                                </div>
-                            </div>
                             <footer class="sb-create-feature-footer">
                                 <span><button type="button" class="sb-create-info-wrap" data-tooltip="Você poderá voltar e corrigir, acrescentar ou remover estas informações depois da criação, diretamente na ficha." title="Você poderá editar tudo depois, na ficha." aria-label="Ajuda: estas informações podem ser editadas posteriormente na ficha.">?</button> Editável depois na ficha</span>
                                 <button type="button" @click="closeFeatureModal()">Concluir</button>

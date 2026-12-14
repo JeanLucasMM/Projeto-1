@@ -398,6 +398,23 @@ class CharacterFeatureController extends Controller
                 'nullable',
                 Rule::in(self::COUNTER_MODES),
             ],
+            // Ordem manual de Traços de Espécie e Talentos.
+            // Sem essa regra, o validator descarta o campo embora retorne sucesso.
+            'data.traits_feats_order' => [
+                'sometimes',
+                'nullable',
+                'integer',
+                'min:1',
+                'max:10000',
+            ],
+            // Ordenação manual das Habilidades: independente dos Traços e Talentos.
+            'data.features_order' => [
+                'sometimes',
+                'nullable',
+                'integer',
+                'min:1',
+                'max:999999',
+            ],
             'data.column' => [
                 'sometimes',
                 'nullable',

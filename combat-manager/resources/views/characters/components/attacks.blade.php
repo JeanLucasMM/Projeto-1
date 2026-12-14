@@ -273,7 +273,7 @@
 
         $notes = array_filter([
             trim((string) ($attack->effect ?? '')),
-            trim((string) ($attack->description ?? '')),
+            trim(html_entity_decode(strip_tags((string) ($attack->description ?? '')))),
         ]);
 
         $rows[] = [
@@ -2555,7 +2555,8 @@
                 background:var(--theme-surface-card);border-radius:9px;padding:10px;font-size:12px;
             }
             @media(max-width:540px){.character-attack-builder .attack-builder-panel{padding:12px!important}.character-attack-builder .attack-builder-section-title{font-size:16px}}
-        </style>
+    
+    </style>
     @endpush
 
     @push('styles')
@@ -3143,6 +3144,436 @@
             .attack-v139-die.is-natural-1::before,.attack-v139-die.is-natural-1::after {animation:none!important;opacity:.28!important;}
             .attack-v147-mote {animation:none!important;opacity:0!important;}
         }
+
+        /* V66.2.329 — Editor de Ataques compatível com o visual de Habilidades. */
+        .character-sheet-theme[data-theme] .character-attack-unified .character-attack-editor-header > div:first-child {
+            min-height:54px !important;
+            padding:8px 15px !important;
+        }
+        .character-sheet-theme[data-theme] .character-attack-unified .character-attack-editor-kicker {
+            font-size:9px !important;
+            letter-spacing:.105em !important;
+            margin-bottom:1px !important;
+        }
+        .character-sheet-theme[data-theme] .character-attack-unified .character-attack-editor-title {
+            font-size:19px !important;
+            line-height:1.1 !important;
+        }
+        .character-sheet-theme[data-theme] .character-attack-unified .character-attack-editor-close {
+            height:31px !important; width:31px !important;
+        }
+        .character-sheet-theme[data-theme] .character-attack-unified .character-attack-editor-footer {
+            min-height:47px !important;
+            padding:7px 12px !important;
+        }
+        .character-sheet-theme[data-theme] .character-attack-unified .character-attack-editor-footer button {
+            min-height:31px !important;
+            padding:7px 11px !important;
+            font-size:10px !important;
+        }
+        .attack-v329-roll-preview {
+            font:800 15px/1.1 ui-monospace,SFMono-Regular,monospace;
+            color:var(--theme-text-strong);
+            white-space:nowrap;
+        }
+        .attack-v329-proficiency {
+            display:flex; justify-content:flex-end; align-items:center;
+            gap:9px; margin-top:9px;
+            font-size:11px; font-weight:750;
+            color:var(--theme-text-primary);
+            cursor:pointer;
+        }
+        .attack-v329-proficiency span {display:flex;align-items:center;gap:5px;}
+        .attack-v329-proficiency small {color:var(--theme-text-secondary);font-size:10px;}
+        .attack-v329-proficiency input {accent-color:var(--theme-accent);width:16px;height:16px;}
+        .attack-v329-mastery {isolation:isolate;}
+        .attack-v329-mastery-help {
+            position:fixed; top:var(--mastery-help-top, 20px); left:var(--mastery-help-left, 12px);
+            transform:translateY(5px);
+            z-index:999; width:min(280px,calc(100vw - 24px)); padding:10px 12px;
+            display:flex; flex-direction:column; gap:4px; text-align:left;
+            white-space:normal; text-transform:none; letter-spacing:normal;
+            background:var(--theme-modal-surface,var(--theme-surface-raised));
+            color:var(--theme-text-primary);border:1px solid var(--theme-border);
+            border-radius:9px; box-shadow:0 12px 28px rgba(0,0,0,.16);
+            opacity:0;visibility:hidden;pointer-events:none;
+            transition:opacity .15s ease,transform .15s ease,visibility .15s ease;
+            font:500 11px/1.5 system-ui,sans-serif;
+        }
+        .attack-v329-mastery-help b {color:var(--theme-text-strong);font-weight:850;}
+        .attack-v329-mastery:hover .attack-v329-mastery-help,
+        .attack-v329-mastery:focus-visible .attack-v329-mastery-help {
+            opacity:1;visibility:visible;transform:translateY(0);
+        }
+        .character-sheet-theme[data-theme] .character-attack-unified .attack-v329-tracker {
+            padding:12px !important;
+            background:var(--theme-surface-card) !important;
+        }
+        .attack-v329-enable {
+            width:100%;display:flex;justify-content:center;align-items:center;
+            position:relative;min-height:46px;padding:11px 45px 11px 12px;
+            border:1px solid var(--theme-border);border-radius:8px;
+            background:var(--theme-input-bg);color:var(--theme-text-strong);
+            font-size:11px;font-weight:800;cursor:pointer;
+            transition:border-color .2s,background .2s,color .2s;
+        }
+        .attack-v329-enable:hover {border-color:var(--theme-accent);}
+        .attack-v329-enable.is-on {border-color:var(--theme-accent);background:var(--theme-accent-softer);}
+        .attack-v329-switch {position:absolute;right:12px;width:28px;height:16px;border-radius:30px;
+            background:var(--theme-border-strong,var(--theme-border));transition:background .2s;}
+        .attack-v329-switch:before {content:'';position:absolute;left:3px;top:3px;width:10px;height:10px;
+            border-radius:50%;background:var(--theme-surface-raised);transition:transform .22s ease;}
+        .attack-v329-enable.is-on .attack-v329-switch {background:var(--theme-accent);}
+        .attack-v329-enable.is-on .attack-v329-switch:before {transform:translateX(12px);}
+        .attack-v329-tracker-content {padding-top:12px;overflow:visible;}
+        .attack-v329-mode-picker {display:inline-flex;gap:2px;padding:3px;border:1px solid var(--theme-border);
+            border-radius:8px;background:var(--theme-surface-raised);margin-bottom:12px;}
+        .attack-v329-mode-picker button {min-width:112px;padding:8px 10px;border-radius:6px;
+            border:1px solid transparent;background:transparent;color:var(--theme-text-secondary);
+            font-size:11px;font-weight:750;transition:background .18s,color .18s,box-shadow .18s;}
+        .attack-v329-mode-picker button.is-active {background:var(--theme-input-bg);color:var(--theme-text-strong);
+            border-color:var(--theme-border);box-shadow:0 1px 4px rgba(0,0,0,.06);}
+        .attack-v329-fields {display:grid;grid-template-columns:minmax(90px,125px) minmax(90px,125px) minmax(150px,1fr);gap:10px;align-items:end;}
+        .attack-v329-fields label {display:grid;gap:5px;min-width:0;}
+        .attack-v329-fields label>span {color:var(--theme-text-secondary);font-size:10px;font-weight:750;letter-spacing:.055em;text-transform:uppercase;}
+        .character-sheet-theme[data-theme] .character-attack-unified .attack-v329-fields input,
+        .character-sheet-theme[data-theme] .character-attack-unified .attack-v329-fields select {
+            width:100%;min-height:39px;padding:7px 10px;text-align:left;
+            border:1px solid var(--theme-input-border,var(--theme-border)) !important;
+            border-radius:8px !important;background:var(--theme-input-bg) !important;
+            color:var(--theme-input-text,var(--theme-text-primary)) !important;
+            font-size:12px !important;
+        }
+        @media(max-width:580px) {
+            .attack-v329-fields{grid-template-columns:repeat(2,minmax(0,1fr));}
+            .attack-v329-recovery{grid-column:1/-1;}
+            .attack-v329-mode-picker{display:flex;}
+            .attack-v329-mode-picker button{min-width:0;flex:1;}
+        }
+        @media(prefers-reduced-motion:reduce) {
+            .attack-v329-mastery-help{transition:none;}
+        }
+
+        /* V66.2.330 — efeitos estruturados e controles no padrão de Habilidades. */
+        .attack-v330-effects-head {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;
+            color:var(--theme-text-secondary);font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;}
+        .attack-v330-add {border:1px solid var(--theme-border);border-radius:7px;padding:7px 10px;
+            background:var(--theme-surface-raised);color:var(--theme-text-strong);font-size:10px;font-weight:800;
+            transition:background .18s,border-color .18s;}
+        .attack-v330-add:hover {background:var(--theme-accent-softer);border-color:var(--theme-accent);}
+        .attack-v330-effects-list {display:flex;flex-direction:column;gap:9px;}
+        .attack-v330-extra-observation {margin-top:12px;padding-top:12px;border-top:1px solid var(--theme-border-soft);}
+        .attack-v330-extra-observation small {font-size:10px;font-weight:500;color:var(--theme-text-secondary);}
+        .attack-v330-effect-entry {border:1px solid var(--theme-border-soft);border-radius:10px;
+            background:var(--theme-surface-card);padding:12px;display:grid;gap:10px;}
+        .attack-v330-effect-top {display:flex;align-items:center;justify-content:space-between;gap:10px;}
+        .attack-v330-effect-top strong {font:800 12px/1.3 Georgia,serif;color:var(--theme-text-strong);}
+        .attack-v330-effect-top button {font-size:10px;font-weight:700;color:var(--theme-state-damage,#aa3a34);}
+        .attack-v330-effect-label {display:grid;gap:5px;min-width:0;}
+        .attack-v330-effect-label>span {font-size:10px;font-weight:750;color:var(--theme-text-secondary);}
+        .character-sheet-theme[data-theme] .character-attack-unified .attack-v330-effect-label input,
+        .character-sheet-theme[data-theme] .character-attack-unified .attack-v330-effect-label textarea {
+            width:100%;min-height:38px;border:1px solid var(--theme-input-border,var(--theme-border)) !important;
+            border-radius:8px !important;background:var(--theme-input-bg) !important;
+            color:var(--theme-input-text,var(--theme-text-primary)) !important;padding:9px 11px;
+            font-size:12px !important;box-shadow:none !important;}
+        .character-sheet-theme[data-theme] .character-attack-unified .attack-v330-effect-label textarea {min-height:82px;resize:vertical;line-height:1.5;}
+        .attack-v330-proficiency {display:flex;width:100%;align-items:center;justify-content:space-between;
+            gap:12px;margin-top:11px;text-align:left;padding:10px 12px;
+            border:1px solid var(--theme-border);border-radius:8px;background:var(--theme-surface-card);
+            transition:border-color .18s,background .18s;cursor:pointer;}
+        .attack-v330-proficiency:hover {border-color:var(--theme-accent);}
+        .attack-v330-proficiency.is-on {background:var(--theme-accent-softer);border-color:var(--theme-border-strong,var(--theme-accent));}
+        .attack-v330-proficiency>span:first-child {display:flex;flex-direction:column;gap:3px;min-width:0;}
+        .attack-v330-proficiency strong {font-size:11px;font-weight:800;color:var(--theme-text-strong);}
+        .attack-v330-proficiency small {font-size:10px;color:var(--theme-text-secondary);}
+        .attack-v330-check {display:flex;width:20px;height:20px;align-items:center;justify-content:center;
+            border:1px solid var(--theme-accent);border-radius:5px;background:var(--theme-input-bg);
+            color:var(--theme-button-text,#fff);font-weight:900;flex:none;}
+        .attack-v330-proficiency.is-on .attack-v330-check {background:var(--theme-button-background,var(--theme-accent));}
+        .attack-v330-proficiency:disabled {cursor:default;opacity:.72;}
+        .character-attack-note-entry-title + .character-attack-note-entry-copy {margin-top:7px;}
+        .attack-v330-masterytip-host {
+            position:fixed;z-index:2147483000;display:flex;flex-direction:column;gap:5px;
+            width:min(300px,calc(100vw - 24px));max-height:min(220px,50vh);overflow:auto;
+            border:1px solid var(--theme-border);border-radius:10px;padding:11px 13px;
+            background:var(--theme-modal-surface,var(--theme-surface-raised));
+            color:var(--theme-text-primary);box-shadow:0 15px 36px rgba(0,0,0,.20);
+            pointer-events:none;font:500 11px/1.5 system-ui,sans-serif;
+        }
+        .attack-v330-masterytip-host strong {font-size:12px;color:var(--theme-text-strong);}
+
+
+        /* V66.2.331 — descrição rica, efeitos livres e controles no padrão de Habilidades. */
+        .character-sheet-theme[data-theme] .character-attack-unified .attack-v331-effects {
+            padding:2px 0 0; background:transparent; border:0; box-shadow:none;
+        }
+        .attack-v331-effect-entry {padding:8px 0 15px; border-bottom:1px solid var(--theme-border-soft);margin-bottom:12px;display:grid;gap:11px;}
+        .attack-v331-effect-top {display:flex;align-items:center;justify-content:space-between;gap:12px;}
+        .attack-v331-effect-top strong {font:800 13px/1.2 Georgia,serif;color:var(--theme-text-strong);}
+        .attack-v331-effect-top button {font:700 10px/1.3 system-ui,sans-serif;color:var(--theme-state-damage,#a44);}
+        .attack-v331-field {display:grid;gap:6px;min-width:0;}
+        .attack-v331-field>span {font:750 10.5px/1.3 system-ui,sans-serif;color:var(--theme-text-secondary);}
+        .attack-v331-field small {font-size:10px;font-weight:500;color:var(--theme-text-secondary);}
+        .character-sheet-theme[data-theme] .character-attack-unified .attack-v331-field input {
+            width:100%;min-height:41px;border:1px solid var(--theme-input-border) !important;
+            background:var(--theme-input-bg) !important;color:var(--theme-input-text) !important;
+            padding:9px 11px;border-radius:8px !important;box-shadow:none !important;
+        }
+        .attack-v331-add {display:block;margin:0 auto;padding:8px 18px;border:1px solid var(--theme-border);
+            border-radius:8px;color:var(--theme-text-strong);background:var(--theme-surface-raised);
+            font:750 11px/1.3 system-ui,sans-serif;transition:border-color .18s,background .18s,transform .18s;}
+        .attack-v331-add:hover {border-color:var(--theme-accent);background:var(--theme-accent-softer);transform:translateY(-1px);}
+        .attack-v331-observations {margin-top:16px;padding-top:15px;border-top:1px solid var(--theme-border-soft);}
+        .attack-v331-rich {border:1px solid var(--theme-border);border-radius:9px;background:var(--theme-input-bg);overflow:hidden;}
+        .attack-v331-toolbar {display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:1px;min-height:35px;
+            padding:4px 7px;border-bottom:1px solid var(--theme-border-soft);background:var(--theme-band-background,var(--theme-surface-raised));}
+        .attack-v331-toolbar button {min-width:26px;height:25px;padding:3px 6px;border-radius:4px;border:0;background:transparent;
+            color:var(--theme-text-secondary);font:700 11px Georgia,serif;transition:background .14s,color .14s;}
+        .attack-v331-toolbar button:hover {background:var(--theme-card-hover);color:var(--theme-text-strong);}
+        .attack-v331-sep {height:16px;width:1px;margin:0 3px;background:var(--theme-border);}
+        .attack-v331-rich-content {min-height:80px;padding:10px 13px;color:var(--theme-text-primary);font:400 12.5px/1.55 system-ui,sans-serif;}
+        .attack-v331-rich-content .ProseMirror {min-height:65px;outline:none;white-space:pre-wrap;}
+        .attack-v331-rich-content .ProseMirror p {margin:.25em 0;}
+        .attack-v331-rich-content .ProseMirror h3 {font:800 15px Georgia,serif;color:var(--theme-text-strong);}
+        .attack-v331-rich-content .ProseMirror ul {list-style:disc;padding-left:20px;}
+        .attack-v331-rich-content .ProseMirror ol {list-style:decimal;padding-left:20px;}
+        .attack-v331-rich-content .ProseMirror blockquote {padding-left:10px;border-left:2px solid var(--theme-accent);}
+        .attack-v331-rich-content .ProseMirror p.is-editor-empty:first-child::before {color:var(--theme-text-secondary);opacity:.7;}
+        .character-sheet-theme[data-theme] .character-attack-unified .attack-v331-rich textarea {width:100%;resize:vertical;border:0 !important;border-radius:0 !important;min-height:80px;padding:10px 12px;
+            background:var(--theme-input-bg) !important;color:var(--theme-input-text) !important;}
+        .attack-v331-rich-read {white-space:normal;overflow-wrap:anywhere;}
+        .attack-v331-rich-read p {margin:.3em 0;line-height:1.55;}
+        .attack-v331-rich-read ul {list-style:disc;padding-left:18px;}
+        .attack-v331-rich-read ol {list-style:decimal;padding-left:18px;}
+        .attack-v331-rich-read blockquote {border-left:2px solid var(--theme-accent);padding-left:10px;}
+        .attack-v331-rich-read strong {font-weight:800;}
+        .character-sheet-theme[data-theme] .character-attack-unified .attack-v329-enable {min-height:50px;font-size:12px;font-weight:800;letter-spacing:.01em;}
+        .character-sheet-theme[data-theme] .character-attack-unified .attack-v329-switch {width:32px;height:19px;}
+        .character-sheet-theme[data-theme] .character-attack-unified .attack-v329-switch:before {width:13px;height:13px;}
+        .character-sheet-theme[data-theme] .character-attack-unified .attack-v329-enable.is-on .attack-v329-switch:before,
+        .character-sheet-theme[data-theme] .character-attack-unified .attack-v331-hide-control.is-on .attack-v329-switch:before {transform:translateX(13px);}
+
+        /* V66.2.333 — rastreador com a mesma presença, pontos, cores e recolhimento de Habilidades. */
+        .character-sheet-theme[data-theme] .character-attack-unified .attack-v333-tracker-shell {
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+            width:100%;
+            min-height:0;
+            padding:0;
+            margin:0;
+            gap:9px;
+            border:0;
+            border-radius:0;
+            background:transparent;
+            transition:min-height .34s cubic-bezier(.22,1,.36,1),
+                       padding .34s cubic-bezier(.22,1,.36,1);
+        }
+        .character-sheet-theme[data-theme] .character-attack-unified .attack-v333-tracker-shell.is-empty {
+            min-height:190px;
+            padding:54px 0 15px;
+        }
+        .character-sheet-theme[data-theme] .character-attack-unified .attack-v333-activation {
+            display:grid;
+            grid-template-columns:34px minmax(0,1fr) 34px;
+            align-items:center;
+            flex-shrink:0;
+            width:min(100%,560px);
+            min-height:47px;
+            padding:7px 12px;
+            border:1px solid var(--theme-border) !important;
+            border-radius:11px;
+            background:var(--theme-surface-card) !important;
+            color:var(--theme-text-strong) !important;
+            box-shadow:inset 0 1px 0 color-mix(in srgb,var(--theme-text-strong) 6%,transparent);
+            font:750 11.5px/1.3 system-ui,sans-serif;
+            cursor:pointer;
+            transition:border-color .2s ease,background .2s ease,box-shadow .2s ease;
+        }
+        .character-sheet-theme[data-theme] .character-attack-unified .attack-v333-activation:hover {
+            border-color:var(--theme-accent) !important;
+            background:var(--theme-surface-raised) !important;
+            box-shadow:0 3px 12px rgba(0,0,0,.045);
+        }
+        .character-sheet-theme[data-theme] .character-attack-unified .attack-v333-activation.is-on {
+            border-color:var(--theme-accent) !important;
+            background:var(--theme-accent-softer) !important;
+        }
+        .attack-v333-activation:focus-visible {outline:2px solid var(--theme-accent);outline-offset:3px;}
+        .attack-v333-indicator {
+            display:block;width:7px;height:7px;margin-left:9px;border-radius:50%;
+            background:var(--theme-border-strong,var(--theme-text-secondary));
+            transition:background .18s ease,box-shadow .18s ease;
+        }
+        .attack-v333-activation.is-on .attack-v333-indicator {
+            background:var(--theme-accent);
+            box-shadow:0 0 0 3px color-mix(in srgb,var(--theme-accent) 15%,transparent);
+        }
+        .attack-v333-label {display:block;min-width:0;text-align:center;color:inherit;}
+        .attack-v333-switch {
+            display:flex;align-items:center;width:31px;height:18px;padding:2px;
+            border:1px solid var(--theme-border);border-radius:99px;
+            background:var(--theme-surface-inset);
+            transition:background .2s ease,border-color .2s ease;
+        }
+        .attack-v333-switch>span {
+            width:12px;height:12px;border-radius:50%;background:var(--theme-text-secondary);
+            transition:transform .2s ease,background .2s ease;
+        }
+        .attack-v333-activation.is-on .attack-v333-switch {background:var(--theme-accent);border-color:var(--theme-accent);}
+        .attack-v333-activation.is-on .attack-v333-switch>span {
+            transform:translateX(12px);background:var(--theme-button-text,#fff);
+        }
+        .attack-v333-empty-copy {
+            max-height:0;margin:0;overflow:hidden;opacity:0;transform:translateY(-4px);
+            text-align:center;color:var(--theme-text-secondary);
+            font:500 10.5px/1.5 system-ui,sans-serif;
+            transition:max-height .32s ease,opacity .24s ease,transform .32s ease;
+        }
+        .attack-v333-tracker-shell.is-empty .attack-v333-empty-copy {
+            max-height:34px;opacity:.84;transform:translateY(0);
+        }
+        .attack-v333-collapse {
+            display:grid;width:100%;grid-template-rows:0fr;opacity:0;margin:0;pointer-events:none;
+            transition:grid-template-rows .34s cubic-bezier(.22,1,.36,1),
+                       opacity .23s ease,margin .34s cubic-bezier(.22,1,.36,1);
+        }
+        .attack-v333-collapse.is-open {
+            grid-template-rows:1fr;opacity:1;pointer-events:auto;margin-top:3px;
+        }
+        .attack-v333-collapse-inner {min-height:0;overflow:hidden;}
+        .attack-v333-collapse.is-open .attack-v333-collapse-inner {overflow:visible;}
+        .attack-v333-tracker-content {
+            padding:14px;border:1px solid var(--theme-border-soft);border-radius:11px;
+            background:var(--theme-surface-card);color:var(--theme-text-primary);
+        }
+        @media(max-width:520px) {
+            .character-sheet-theme[data-theme] .character-attack-unified .attack-v333-tracker-shell.is-empty {
+                min-height:155px;padding-top:36px;
+            }
+        }
+        @media(prefers-reduced-motion:reduce) {
+            .attack-v333-tracker-shell,.attack-v333-empty-copy,.attack-v333-collapse,
+            .attack-v333-indicator,.attack-v333-switch,.attack-v333-switch>span {transition:none !important;}
+        }
+
+        .attack-v331-hide-row {border:1px solid var(--theme-border-soft);border-radius:10px;padding:5px 9px;background:var(--theme-surface-card);}
+        .attack-v331-hide-control {position:relative;display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;padding:7px 50px 7px 5px;text-align:left;cursor:pointer;}
+        .attack-v331-hide-copy {display:grid;gap:4px;}
+        .attack-v331-hide-copy strong {font-size:11px;font-weight:800;color:var(--theme-text-strong);}
+        .attack-v331-hide-copy small {font-size:10px;color:var(--theme-text-secondary);}
+        .attack-v331-hide-control .attack-v329-switch {right:5px;}
+        .attack-v331-hide-control.is-on .attack-v329-switch {background:var(--theme-accent);}
+        @media(max-width:520px){.attack-v331-toolbar button{min-width:24px;padding:3px 4px;}}
+
+        /* V66.2.335 — ritmo vertical uniforme; visibilidade editorial sem cartão. */
+        .character-sheet-theme[data-theme] .character-attack-unified .attack-v331-effects {
+            padding-bottom:0;
+        }
+        .character-sheet-theme[data-theme] .character-attack-unified .attack-v331-add {
+            margin-top:2px;
+            margin-bottom:0;
+        }
+        .character-sheet-theme[data-theme] .character-attack-unified .attack-v333-tracker-shell {
+            margin-top:17px;
+            min-height:0;
+            padding:0;
+            gap:6px;
+            transition:gap .3s ease, margin .3s ease;
+        }
+        .character-sheet-theme[data-theme] .character-attack-unified .attack-v333-tracker-shell.is-empty {
+            min-height:0;
+            padding:0;
+        }
+        .character-sheet-theme[data-theme] .character-attack-unified .attack-v333-empty-copy {
+            font-size:10px;
+            line-height:1.45;
+        }
+        .character-sheet-theme[data-theme] .character-attack-unified .attack-v333-tracker-shell.is-empty .attack-v333-empty-copy {
+            max-height:20px;
+        }
+        .character-sheet-theme[data-theme] .character-attack-unified .attack-v333-collapse.is-open {
+            margin-top:7px;
+        }
+        .character-sheet-theme[data-theme] .character-attack-unified .attack-v335-visibility {
+            margin-top:17px;
+            padding:15px 2px 2px;
+            border:0;
+            border-top:1px solid var(--theme-border-soft);
+            border-radius:0;
+            background:transparent;
+            display:flex;
+            flex-direction:column;
+            align-items:flex-start;
+            gap:4px;
+        }
+        .character-sheet-theme[data-theme] .character-attack-unified .attack-v335-visibility-action {
+            display:inline-flex;
+            align-items:center;
+            justify-content:flex-start;
+            gap:13px;
+            padding:3px 0;
+            color:var(--theme-text-strong);
+            background:transparent;
+            border:0;
+            border-radius:4px;
+            cursor:pointer;
+        }
+        .character-sheet-theme[data-theme] .character-attack-unified .attack-v335-visibility-action strong {
+            color:inherit;
+            font:750 11px/1.3 system-ui,sans-serif;
+        }
+        .character-sheet-theme[data-theme] .character-attack-unified .attack-v335-visibility-action:hover strong {
+            color:var(--theme-accent);
+        }
+        .character-sheet-theme[data-theme] .character-attack-unified .attack-v335-visibility-action:focus-visible {
+            outline:2px solid var(--theme-accent);
+            outline-offset:4px;
+        }
+        .character-sheet-theme[data-theme] .character-attack-unified .attack-v335-visibility-switch {
+            display:flex;
+            align-items:center;
+            flex:none;
+            width:29px;
+            height:17px;
+            border:1px solid var(--theme-border);
+            border-radius:999px;
+            background:var(--theme-surface-inset);
+            padding:2px;
+            transition:background .2s ease,border-color .2s ease;
+        }
+        .character-sheet-theme[data-theme] .character-attack-unified .attack-v335-visibility-switch>span {
+            width:11px;
+            height:11px;
+            flex:none;
+            border-radius:50%;
+            background:var(--theme-text-secondary);
+            transition:transform .2s ease,background .2s ease;
+        }
+        .character-sheet-theme[data-theme] .character-attack-unified .attack-v335-visibility-action.is-on .attack-v335-visibility-switch {
+            background:var(--theme-accent);
+            border-color:var(--theme-accent);
+        }
+        .character-sheet-theme[data-theme] .character-attack-unified .attack-v335-visibility-action.is-on .attack-v335-visibility-switch>span {
+            transform:translateX(12px);
+            background:var(--theme-button-text,#fff);
+        }
+        .character-sheet-theme[data-theme] .character-attack-unified .attack-v335-visibility p {
+            margin:0;
+            color:var(--theme-text-secondary);
+            font:500 10px/1.5 system-ui,sans-serif;
+        }
+        @media(max-width:520px) {
+            .character-sheet-theme[data-theme] .character-attack-unified .attack-v333-tracker-shell.is-empty {
+                min-height:0;
+                padding:0;
+            }
+        }
+        @media(prefers-reduced-motion:reduce) {
+            .attack-v335-visibility-switch,.attack-v335-visibility-switch>span {transition:none !important;}
+        }
+
     </style>
     @endpush
 
@@ -3270,7 +3701,10 @@
                     trainingNames,
                     urls,
 
+                    richEditors: {},
                     modalOpen: false,
+                    masteryHoverName: null,
+                    masteryHoverPosition: {left: 12,top: 12},
                     activeTab: 'attack',
                     editingId: null,
                     editingItemId: null,
@@ -4417,11 +4851,119 @@
                         };
                     },
 
+                    showMasteryHelp(name,event) {
+                        const rect = event.currentTarget?.getBoundingClientRect();
+                        if (!rect) return;
+                        const width = Math.min(300, Math.max(170,window.innerWidth-24));
+                        const left = Math.max(12, Math.min(rect.left+rect.width/2-width/2,window.innerWidth-width-12));
+                        const estimate = Math.min(220, Math.max(100,String(this.masteryDescriptions?.[name] || '').length/2.6));
+                        const top = rect.top > estimate+16 ? rect.top-estimate-8
+                            : Math.min(window.innerHeight-estimate-12,rect.bottom+8);
+                        this.masteryHoverPosition = {left,top:Math.max(12,top)};
+                        this.masteryHoverName = name;
+                    },
+
+                    attackRichHtml(value) {
+                        const raw = String(value ?? '');
+                        const helper = window.SpellboundVaultRichText;
+                        if (helper?.toEditorHtml) return helper.toEditorHtml(raw);
+                        return '<p>' + raw.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>') + '</p>';
+                    },
+                    mountAttackRich(element, entry, property = 'description') {
+                        if (!element || element._attackRich) return;
+                        const helper = window.SpellboundVaultRichText;
+                        if (!helper?.createEditor) return;
+                        try {
+                            const editor = helper.createEditor({
+                                element,
+                                content: String(entry?.[property] ?? ''),
+                                placeholder: property === 'observations' ? 'Observações sobre o ataque...' : 'Descreva o efeito...',
+                                onUpdate: html => { if (entry) entry[property] = html; },
+                                onSelectionUpdate: () => {},
+                            });
+                            element._attackRich = editor;
+                            this.richEditors[String(element.dataset.richId)] = true;
+                        } catch (error) {
+                            // O textarea de compatibilidade permanece disponível.
+                        }
+                    },
+                    attackRichCommand(id, command) {
+                        const element = [...document.querySelectorAll('[data-rich-id]')]
+                            .find(el => el.dataset.richId === String(id));
+                        element?._attackRich?.execute(command);
+                    },
+                    destroyAttackRich(id = null) {
+                        const elements = [...document.querySelectorAll('[data-rich-id]')]
+                            .filter(el => id == null || el.dataset.richId === String(id));
+                        for (const el of elements) {
+                            if (el._attackRich) {
+                                try {el._attackRich.destroy();} catch(_e) {}
+                                delete el._attackRich;
+                            }
+                            delete this.richEditors[String(el.dataset.richId)];
+                        }
+                    },
+
+                    attackEffects(row) {
+                        // Compatibilidade: observações antigas, armazenadas num campo
+                        // isolado, passam a ser uma observação numerada no editor.
+                        const saved = row?.data?.effects;
+                        const entries = Array.isArray(saved) && saved.length
+                            ? saved.map(e => ({
+                                id: e?.id || this.newPartId(),
+                                title: String(e?.title ?? e?.name ?? ''),
+                                description: String(e?.description ?? ''),
+                            }))
+                            : (() => {
+                                const title = String(row?.effect ?? '').trim();
+                                const description = String(row?.description ?? '').trim();
+                                return title || description
+                                    ? [{id:this.newPartId(), title, description}]
+                                    : [];
+                            })();
+                        const legacyObservation = String(row?.data?.observations ?? '').trim();
+                        if (legacyObservation) {
+                            entries.push({id:this.newPartId(), title:'Observações adicionais', description:legacyObservation});
+                        }
+                        return entries.length ? entries : [{id:this.newPartId(), title:'', description:''}];
+                    },
+
+                    addAttackEffect() {
+                        if (!this.form) return;
+                        if (!Array.isArray(this.form.effects)) this.form.effects = [];
+                        this.form.effects.push({id:this.newPartId(),title:'',description:''});
+                    },
+
+                    removeAttackEffect(index) {
+                        if (!Array.isArray(this.form?.effects)) return;
+                        this.destroyAttackRich(this.form.effects[index]?.id);
+                        this.form.effects.splice(index,1);
+                    },
+
+                    noteEffects(row) {
+                        // A leitura reúne as observações numeradas e registros antigos.
+                        const saved = row?.data?.effects;
+                        const entries = Array.isArray(saved) && saved.length
+                            ? saved.filter(e => String(e?.title ?? e?.name ?? '').trim()
+                                || String(e?.description ?? '').trim())
+                            : (() => {
+                                const title = String(row?.effect ?? '').trim();
+                                const description = String(row?.description ?? '').trim();
+                                return title || description ? [{title, description}] : [];
+                            })();
+                        const legacyObservation = String(row?.data?.observations ?? '').trim();
+                        if (legacyObservation) {
+                            entries.push({title:'Observações adicionais',description:legacyObservation});
+                        }
+                        return entries;
+                    },
+
                     blankForm() {
                         return {
                             name: '',
                             effect: '',
                             description: '',
+                            effects: [{id:this.newPartId(),title:'',description:''}],
                             attack_ability:
                                 'strength',
                             use_proficiency:
@@ -4499,6 +5041,7 @@
                             name: row?.name ?? '',
                             effect: row?.effect ?? '',
                             description: row?.description ?? '',
+                            effects: this.attackEffects(row),
                             attack_ability: row?.attack_ability ?? 'none',
                             use_proficiency: !!row?.use_proficiency,
                             attack_bonus: Number(row?.attack_bonus) || 0,
@@ -4654,6 +5197,7 @@
                     },
 
                     openCreate() {
+                        this.destroyAttackRich();
                         this.editingItemId = null;
                         this.pendingWeaponEquip = false;
                         this.editingWeaponSource = null;
@@ -4669,6 +5213,7 @@
                     },
 
                     openEdit(row) {
+                        this.destroyAttackRich();
                         if (row?.source === 'weapon_item') {
                             this.editingItemId = Number(row.item_id);
                             this.pendingWeaponEquip = false;
@@ -4699,6 +5244,7 @@
                             description:
                                 row.description
                                 ?? '',
+                            effects: this.attackEffects(row),
 
                             attack_ability:
                                 row.attack_ability
@@ -4820,25 +5366,12 @@
                     },
 
                     closeModal(force = false) {
-                        if (this.saving && !force) {
-                            return;
-                        }
-
-                        this.modalOpen =
-                            false;
-                        this.activeTab =
-                            'attack';
-                        this.editingId =
-                            null;
-                        this.editingItemId = null;
-                        this.editingWeaponSource = null;
-                        this.pendingWeaponEquip = false;
-                        this.form =
-                            null;
-                        this.saveError =
-                            null;
-                        this.deleteConfirmOpen =
-                            false;
+                        if (this.saving && !force) return;
+                        // Manter form, activeTab e identificação até o fim do fade-out.
+                        // O próximo openCreate/openEdit sempre inicializa esses dados.
+                        this.modalOpen = false;
+                        this.deleteConfirmOpen = false;
+                        this.saveError = null;
                     },
 
                     setTab(tab) {
@@ -5066,6 +5599,13 @@
                             damageParts[0]
                             ?? null;
 
+                        const effects = (Array.isArray(this.form?.effects)
+                            ? this.form.effects : []).map(item => ({
+                                id: item.id || this.newPartId(),
+                                title: String(item.title ?? '').trim(),
+                                description: String(item.description ?? '').trim(),
+                            })).filter(item => item.title || item.description);
+                        const firstEffect = effects[0] || null;
                         return {
                             name:
                                 String(
@@ -5074,21 +5614,9 @@
                                     ?? ''
                                 ).trim(),
 
-                            effect:
-                                String(
-                                    this.form
-                                        ?.effect
-                                    ?? ''
-                                ).trim()
-                                || null,
+                            effect: firstEffect?.title || null,
 
-                            description:
-                                String(
-                                    this.form
-                                        ?.description
-                                    ?? ''
-                                ).trim()
-                                || null,
+                            description: firstEffect?.description || null,
 
                             attack_ability:
                                 this.form
@@ -5197,6 +5725,7 @@
                                         'build'
                                         ? 'build'
                                         : 'spend',
+                                effects: effects,
 
                                 damage_parts:
                                     damageParts,
@@ -5873,7 +6402,8 @@
                             const trait = (row?.weapon_traits ?? []).find(item => item?.description);
                             if (trait) return String(trait.description).replace(/\s+/g, ' ').slice(0, 105);
                         }
-                        return String(row?.description || row?.notes || 'Clique para consultar os detalhes.')
+                        const firstEffect = this.noteEffects(row)[0];
+                        return String(firstEffect?.description || row?.description || row?.notes || 'Clique para consultar os detalhes.')
                             .replace(/\s+/g, ' ').slice(0, 105);
                     },
 
@@ -6601,8 +7131,8 @@
                         const frames=[];
                         // 96 quadros-alvo: renderização intermediária feita no compositor,
                         // sem setInterval, sem blocos de animação com novas origens.
-                        for (let i=0; i<=96; i++) {
-                            const t=i/96;
+                        for (let i=0; i<=144; i++) {
+                            const t=i/144;
                             let x,y,angle,scale;
                             if (t <= motion.impactAt) {
                                 const u=Math.min(1,t/motion.impactAt);
@@ -6665,7 +7195,7 @@
                             frames.push({
                                 offset:t,
                                 transform:`translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) rotate(${angle.toFixed(2)}deg) scale(${scale.toFixed(3)})`,
-                                opacity:motion.fromTray ? 1 : (t<.055 ? Math.max(0,t/.055) : 1),
+                                opacity:motion.fromTray ? 1 : (t<.07 ? Math.max(0,t/.07) : 1),
                             });
                         }
                         return frames;
@@ -7140,6 +7670,9 @@
     </script>
 @endonce
 
+@once
+    @vite('resources/js/master-vault-richtext.js')
+@endonce
 
 <section
     x-data="characterAttacksPanel(
@@ -8026,7 +8559,7 @@
                                         x-text="row.source === 'weapon_item'
                                             ? ((row.weapon_features?.length || 0) + (row.weapon_traits?.length || 0) + (row.weapon_mastery_details?.length || 0)
                                                ? 'Habilidades e propriedades' : 'Arma equipada')
-                                            : (row.effect || (row.description ? 'Observação' : 'Sem observações'))"
+                                            : (noteEffects(row)[0]?.title || (noteEffects(row).length ? 'Observações do ataque' : 'Sem observações'))"
                                     ></strong>
 
                                     <span
@@ -8203,14 +8736,17 @@
                         </div>
                     </template>
                     <template x-if="noteRow?.source !== 'weapon_item'">
-                        <div class="space-y-3">
-                            <div x-show="noteRow?.effect" class="character-attack-note-entry">
-                                <h4 class="character-attack-note-entry-title" x-text="noteRow?.effect"></h4>
-                            </div>
-                            <template x-for="(paragraph,index) in noteParagraphs()" :key="index">
-                                <p x-text="paragraph" class="character-attack-note-entry-copy whitespace-pre-line"></p>
+                        <div class="character-attack-note-entry-list">
+                            <template x-for="(effect,index) in noteEffects(noteRow)" :key="effect.id || index">
+                                <article class="character-attack-note-entry">
+                                    <h4 x-show="effect.title || effect.name" class="character-attack-note-entry-title"
+                                        x-text="effect.title || effect.name"></h4>
+                                    <div x-show="effect.description" class="character-attack-note-entry-copy attack-v331-rich-read"
+                                        x-html="attackRichHtml(effect.description)"></div>
+                                </article>
                             </template>
-                            <p x-show="!noteRow?.effect && !noteParagraphs().length" class="character-attack-note-empty">Sem observações adicionais.</p>
+                            <p x-show="noteEffects(noteRow).length === 0"
+                                class="character-attack-note-empty">Sem observações adicionais.</p>
                         </div>
                     </template>
                 </div>
@@ -8488,7 +9024,7 @@
                                  :title="entry.die.sides === 20 && (rollMode === 'attack' || sharedRollReplay) ? 'Duplo clique: vantagem · Duplo clique direito: desvantagem' : ''"
                                  @dblclick.stop.prevent="rollAgainFromDie('advantage')"
                                  @contextmenu.stop.prevent="handleDieRightClick($event)">
-                                <template x-if="entry.die.landed && ['attack','check','initiative','death','duration'].includes(rollMode) && entry.die.sides === 20 && entry.die.selected && (entry.die.value === 20 || entry.die.value === 1)">
+                                <template x-if="entry.die.landed && ['attack','check','initiative','death','duration','free'].includes(rollMode) && entry.die.sides === 20 && entry.die.selected && (entry.die.value === 20 || entry.die.value === 1)">
                                     <span class="attack-v147-motes" aria-hidden="true">
                                         <i class="attack-v147-mote"></i><i class="attack-v147-mote"></i>
                                         <i class="attack-v147-mote"></i><i class="attack-v147-mote"></i>
@@ -8696,7 +9232,7 @@
                                     activeTab === 'details'
                             }"
                         >
-                            Efeitos e Recursos
+                            Observações e Rastreadores
                         </button>
                     </div>
                 </div>
@@ -8748,14 +9284,8 @@
                                     </p>
                                 </div>
 
-                                <strong
-                                    class="font-serif text-2xl text-[#53150f]"
-                                    x-text="
-                                        signed(
-                                            formAttackModifier
-                                        )
-                                    "
-                                ></strong>
+                                <strong class="attack-v329-roll-preview"
+                                    x-text="formAttackExpression"></strong>
                             </div>
 
                             <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -8793,36 +9323,16 @@
                                 </label>
                             </div>
 
-                            <label class="mt-3 flex items-center justify-between rounded-lg border border-[#d8c7ab]/60 bg-[#efe9dc]/40 px-3 py-2.5">
-                                <span>
-                                    <span class="block text-[11px] font-black text-[#53150f]">
-                                        Adicionar Proficiência
-                                    </span>
+                            <button type="button" class="attack-v330-proficiency"
+                                :class="{'is-on':!!form.use_proficiency}"
+                                :aria-pressed="!!form.use_proficiency"
+                                :disabled="editingItemId !== null"
+                                @click="form.use_proficiency = !form.use_proficiency">
+                                <span><strong>Aplicar proficiência ao acerto</strong><small>Bônus de proficiência: +{{ $proficiencyBonus }}</small></span>
+                                <span class="attack-v330-check" aria-hidden="true" x-text="form.use_proficiency ? '✓' : ''"></span>
+                            </button>
 
-                                    <span class="mt-0.5 block text-[9px] text-[#8c6239]/70">
-                                        Bônus atual: +{{ $proficiencyBonus }}
-                                    </span>
-                                </span>
 
-                                <input
-                                    type="checkbox"
-                                    x-model="form.use_proficiency" :disabled="editingItemId !== null"
-                                    class="h-5 w-5 rounded border-[#cdbb9f] text-[#6b1d14]"
-                                >
-                            </label>
-
-                            <div class="mt-3 rounded-lg border border-[#d8c7ab]/55 bg-[#faf8f2] px-3 py-2 text-center">
-                                <span class="text-[10px] font-bold text-[#8c6239]">
-                                    Rolagem:
-                                </span>
-
-                                <strong
-                                    class="ml-1 font-mono text-[13px] text-[#53150f]"
-                                    x-text="
-                                        formAttackExpression
-                                    "
-                                ></strong>
-                            </div>
                         </section>
 
 
@@ -8857,7 +9367,11 @@
                                                         '{{ $mastery }}'
                                                     )
                                                 "
-                                                class="rounded-lg border px-2 py-1.5 text-[10px] font-black uppercase tracking-wide transition"
+                                                class="attack-v329-mastery relative rounded-lg border px-2 py-1.5 text-[10px] font-black uppercase tracking-wide transition"
+                                                @mouseenter="showMasteryHelp('{{ $mastery }}',$event)"
+                                                @focus="showMasteryHelp('{{ $mastery }}',$event)"
+                                                @mouseleave="masteryHoverName = null"
+                                                @blur="masteryHoverName = null"
                                                 :class="
                                                     form.masteries.includes(
                                                         '{{ $mastery }}'
@@ -8867,6 +9381,7 @@
                                                 "
                                             >
                                                 {{ $mastery }}
+
                                             </button>
                                         @endforeach
                                     </div>
@@ -9088,204 +9603,94 @@
                             </p>
                         </section>
 
-                        <section class="character-attack-modal-card p-3.5">
-                            <label class="block">
-                                <span class="text-[10px] font-black uppercase tracking-wide text-[#8c6239]">
-                                    Efeito
-                                </span>
+                        <section class="attack-v331-effects">
+                            <div class="attack-v331-effects-list">
+                                <template x-for="(entry,index) in form.effects" :key="entry.id">
+                                    <article class="attack-v331-effect-entry">
+                                        <div class="attack-v331-effect-top">
+                                            <strong x-text="'Observação '+(index+1)"></strong>
+                                            <button type="button" x-show="editingItemId === null && form.effects.length > 1"
+                                                @click="removeAttackEffect(index)">Remover</button>
+                                        </div>
+                                        <label class="attack-v331-field">
+                                            <span>Nome da observação</span>
+                                            <input type="text" maxlength="255" x-model="entry.title"
+                                                placeholder="Ex.: Arma Encantada">
+                                        </label>
+                                        <div class="attack-v331-field">
+                                            <span>Descrição</span>
+                                            <div class="attack-v331-rich">
+                                                <div class="attack-v331-rich-content" :data-rich-id="entry.id"
+                                                    x-init="$nextTick(() => mountAttackRich($el,entry))"></div>
+                                                <textarea x-show="!richEditors[String(entry.id)]" x-cloak rows="3" x-model="entry.description"
+                                                    placeholder="Descreva a observação..."></textarea>
+                                            </div>
+                                        </div>
+                                    </article>
+                                </template>
+                            </div>
+                            <button type="button" x-show="editingItemId === null" @click="addAttackEffect()" class="attack-v331-add">+ Adicionar observação</button>
 
-                                <input
-                                    type="text"
-                                    maxlength="255"
-                                    x-model="form.effect"
-                                    placeholder="Ex.: ao quarto acerto, causa..."
-                                    class="mt-1 w-full rounded-lg border border-[#cdbb9f] bg-white px-2.5 py-2 text-[13px] font-bold text-[#53150f]"
-                                >
-                            </label>
-
-                            <label class="mt-3 block">
-                                <span class="text-[10px] font-black uppercase tracking-wide text-[#8c6239]">
-                                    Descrição / Observações
-                                </span>
-
-                                <textarea
-                                    rows="5"
-                                    x-model="
-                                        form.description
-                                    "
-                                    placeholder="Regra completa, condições, detalhes importantes..."
-                                    class="mt-1 w-full resize-none rounded-lg border border-[#cdbb9f] bg-white px-2.5 py-2 text-[12px] leading-relaxed text-[#53150f]"
-                                ></textarea>
-                            </label>
                         </section>
 
-
-                        {{-- Rastreador — equipamentos usam rastreadores do Inventário --}}
-
-                        <section x-show="editingItemId === null" class="character-attack-modal-card p-3.5">
-                            <label class="flex items-center justify-between rounded-lg border border-[#d8c7ab]/60 bg-[#efe9dc]/40 px-3 py-2.5">
-                                <span>
-                                    <span class="block text-[11px] font-black text-[#53150f]">
-                                        Usar Rastreador
-                                    </span>
-
-                                    <span class="mt-0.5 block text-[9px] text-[#8c6239]/70">
-                                        Controle usos que diminuem ou uma contagem que aumenta.
-                                    </span>
-                                </span>
-
-                                <input
-                                    type="checkbox"
-                                    x-model="form.counter_enabled" :disabled="editingItemId !== null"
-                                    class="h-5 w-5 rounded border-[#cdbb9f] text-[#6b1d14]"
-                                >
-                            </label>
-
-                            <div
-                                x-show="
-                                    form.counter_enabled
-                                "
-                                x-cloak
-                                class="mt-2.5 space-y-2.5"
-                            >
-                                <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                                    <button
-                                        type="button"
-                                        @click="
-                                            setCounterMode(
-                                                'spend'
-                                            )
-                                        "
-                                        class="rounded-xl border p-3 text-left transition"
-                                        :class="
-                                            form.counter_mode === 'spend'
-                                                ? 'border-[#6b1d14] bg-[#6b1d14]/5'
-                                                : 'border-[#d8c7ab] bg-[#faf8f2] hover:bg-[#efe9dc]'
-                                        "
-                                    >
-                                        <div class="flex items-center justify-between gap-2">
-                                            <strong class="text-[12px] text-[#53150f]">
-                                                Rastreador de Usos
-                                            </strong>
-
-                                            <span class="font-serif text-sm font-black text-[#6b1d14]">
-                                                5/5 → 4/5
-                                            </span>
+                        {{-- Rastreador: mesmo controle aprovado em Habilidades V66.2.325. --}}
+                        <section x-show="editingItemId === null" x-cloak
+                            class="attack-v333-tracker-shell"
+                            :class="{'is-empty':!form.counter_enabled}">
+                            <button type="button" class="attack-v333-activation"
+                                :class="{'is-on':!!form.counter_enabled}"
+                                @click="form.counter_enabled = !form.counter_enabled"
+                                :aria-pressed="!!form.counter_enabled">
+                                <span class="attack-v333-indicator" aria-hidden="true"></span>
+                                <span class="attack-v333-label" x-text="form.counter_enabled ? 'Com rastreador' : 'Sem rastreador'"></span>
+                                <span class="attack-v333-switch" aria-hidden="true"><span></span></span>
+                            </button>
+                            <p class="attack-v333-empty-copy" :aria-hidden="!!form.counter_enabled">Ative para configurar usos e acúmulos.</p>
+                            <div class="attack-v333-collapse" :class="{'is-open':!!form.counter_enabled}"
+                                :aria-hidden="!form.counter_enabled">
+                                <div class="attack-v333-collapse-inner">
+                                    <div class="attack-v333-tracker-content">
+                                        <div class="attack-v329-mode-picker" role="group" aria-label="Modo do rastreador">
+                                            <button type="button" @click="setCounterMode('spend')"
+                                                :class="{'is-active':form.counter_mode === 'spend'}"
+                                                :aria-pressed="form.counter_mode === 'spend'">Gastar usos</button>
+                                            <button type="button" @click="setCounterMode('build')"
+                                                :class="{'is-active':form.counter_mode === 'build'}"
+                                                :aria-pressed="form.counter_mode === 'build'">Acumular</button>
                                         </div>
-
-                                        <p class="mt-1 text-[10px] leading-relaxed text-[#8c6239]/75">
-                                            Começa cheio e diminui conforme o recurso é gasto.
-                                        </p>
-                                    </button>
-
-                                    <button
-                                        type="button"
-                                        @click="
-                                            setCounterMode(
-                                                'build'
-                                            )
-                                        "
-                                        class="rounded-xl border p-3 text-left transition"
-                                        :class="
-                                            form.counter_mode === 'build'
-                                                ? 'border-[#6b1d14] bg-[#6b1d14]/5'
-                                                : 'border-[#d8c7ab] bg-[#faf8f2] hover:bg-[#efe9dc]'
-                                        "
-                                    >
-                                        <div class="flex items-center justify-between gap-2">
-                                            <strong class="text-[12px] text-[#53150f]">
-                                                Contador Progressivo
-                                            </strong>
-
-                                            <span class="font-serif text-sm font-black text-[#6b1d14]">
-                                                0/4 → 4/4
-                                            </span>
+                                        <div class="attack-v329-fields">
+                                            <label>
+                                                <span x-text="form.counter_mode === 'build' ? 'Limite / gatilho' : 'Usos máximos'"></span>
+                                                <input type="number" min="1" x-model.number="form.uses_max"
+                                                    @input="if(form.counter_mode === 'spend' && editingId === null) form.uses_current = Math.max(1, Number(form.uses_max)||1)">
+                                            </label>
+                                            <label>
+                                                <span x-text="form.counter_mode === 'build' ? 'Acumulado' : 'Disponível agora'"></span>
+                                                <input type="number" min="0" x-model.number="form.uses_current">
+                                            </label>
+                                            <label class="attack-v329-recovery">
+                                                <span>Recuperação</span>
+                                                <select x-model="form.recovery">
+                                                    <option value="short_rest">Descanso curto</option>
+                                                    <option value="long_rest">Descanso longo</option>
+                                                    <option value="none">Sem recuperação</option>
+                                                </select>
+                                            </label>
                                         </div>
-
-                                        <p class="mt-1 text-[10px] leading-relaxed text-[#8c6239]/75">
-                                            Começa em zero e soma até atingir o gatilho do efeito.
-                                        </p>
-                                    </button>
+                                    </div>
                                 </div>
-
-                                <div class="grid grid-cols-2 gap-2">
-                                    <label>
-                                        <span class="text-[10px] font-black uppercase tracking-wide text-[#8c6239]">
-                                            Atual
-                                        </span>
-
-                                        <input
-                                            type="number"
-                                            min="0"
-                                            x-model.number="
-                                                form.uses_current
-                                            "
-                                            class="mt-1 w-full rounded-lg border border-[#cdbb9f] bg-white px-2 py-2 text-center text-sm font-black text-[#53150f]"
-                                        >
-                                    </label>
-
-                                    <label>
-                                        <span class="text-[10px] font-black uppercase tracking-wide text-[#8c6239]">
-                                            Máximo / Gatilho
-                                        </span>
-
-                                        <input
-                                            type="number"
-                                            min="1"
-                                            x-model.number="
-                                                form.uses_max
-                                            "
-                                            class="mt-1 w-full rounded-lg border border-[#cdbb9f] bg-white px-2 py-2 text-center text-sm font-black text-[#53150f]"
-                                        >
-                                    </label>
-                                </div>
-
-                                <label class="block">
-                                    <span class="text-[10px] font-black uppercase tracking-wide text-[#8c6239]">
-                                        Recuperação
-                                    </span>
-
-                                    <select
-                                        x-model="
-                                            form.recovery
-                                        "
-                                        class="mt-1 w-full rounded-lg border border-[#cdbb9f] bg-white px-2.5 py-2 text-[13px] font-bold text-[#53150f]"
-                                    >
-                                        <option value="none">
-                                            Sem recuperação automática
-                                        </option>
-
-                                        <option value="short_rest">
-                                            Descanso curto
-                                        </option>
-
-                                        <option value="long_rest">
-                                            Descanso longo
-                                        </option>
-                                    </select>
-                                </label>
                             </div>
                         </section>
 
-
-                        <section x-show="editingItemId === null" class="character-attack-modal-card p-3.5">
-                            <label class="flex items-center justify-between gap-4">
-                                <span>
-                                    <span class="block text-[11px] font-black text-[#53150f]">
-                                        Mostrar na ficha
-                                    </span>
-
-                                    <span class="mt-0.5 block text-[9px] text-[#8c6239]/70">
-                                        Ocultar não apaga o ataque.
-                                    </span>
-                                </span>
-
-                                <input
-                                    type="checkbox"
-                                    x-model="form.visible" :disabled="editingItemId !== null"
-                                    class="h-5 w-5 rounded border-[#cdbb9f] text-[#6b1d14]"
-                                >
-                            </label>
+                        <section x-show="editingItemId === null" class="attack-v335-visibility">
+                            <button type="button" class="attack-v335-visibility-action"
+                                :class="{'is-on': !form.visible}"
+                                :aria-pressed="!form.visible"
+                                @click="form.visible = !form.visible">
+                                <strong>Esconder ataque</strong>
+                                <span class="attack-v335-visibility-switch" aria-hidden="true"><span></span></span>
+                            </button>
+                            <p>Oculta este ataque da ficha, sem excluí-lo.</p>
                         </section>
                     </div>
 
@@ -9431,6 +9836,17 @@
                     </div>
                 </div>
             </div>
+        </div>
+    </template>
+    <template x-teleport="body">
+        <div class="character-sheet-theme attack-v330-masterytip-host"
+            data-theme="{{ $characterTheme }}"
+            x-show="!!masteryHoverName && modalOpen"
+            x-cloak
+            :style="`left:${masteryHoverPosition.left}px;top:${masteryHoverPosition.top}px`"
+            role="tooltip">
+            <strong x-text="masteryHoverName"></strong>
+            <span x-text="masteryDescriptions?.[masteryHoverName] || ''"></span>
         </div>
     </template>
 </section>

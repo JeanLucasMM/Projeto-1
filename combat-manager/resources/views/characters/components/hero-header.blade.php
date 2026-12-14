@@ -3576,6 +3576,17 @@
             .sb-death-save-retry{padding:5px 8px!important;border-radius:8px!important}
             .sb-death-drag-ghost{will-change:transform,opacity!important;contain:layout style;filter:drop-shadow(0 16px 14px rgba(0,0,0,.26))!important}
             .sb-death-drag-ghost .sb-poly-die{transition:none!important}
+            /* V66.2.298 — captura visível do d20, como na bandeja de dados. */
+            .sb-death-drag-ghost{isolation:isolate;overflow:visible!important}
+            .sb-death-drag-ghost.is-picked-up .sb-poly-die{
+                animation:sb-death-die-pickup-298 .18s cubic-bezier(.16,.9,.24,1) both!important;
+            }
+            @keyframes sb-death-die-pickup-298{
+                0%{scale:.94;filter:drop-shadow(0 4px 4px rgba(0,0,0,.18))}
+                60%{scale:1.08;filter:drop-shadow(0 18px 15px rgba(0,0,0,.32))}
+                100%{scale:1.03;filter:drop-shadow(0 13px 11px rgba(0,0,0,.27))}
+            }
+            @media(prefers-reduced-motion:reduce){.sb-death-drag-ghost.is-picked-up .sb-poly-die{animation:none!important}}
             @media(max-width:720px){.sb-death-strip-inner{padding:10px!important}.sb-death-strip-action{min-height:0!important;gap:9px!important}.sb-death-die-launch{width:96px!important;height:96px!important}.sb-death-track{padding:7px 8px!important}.sb-death-roll-cta{min-width:86px!important;min-height:40px!important}}
 
             /* Memorial persistente. O navegador é utilizável e não recebe filtro cinza. */
@@ -3715,6 +3726,108 @@
             .sb-revive-confirm-accept{background:#684a43;border:1px solid #684a43;color:#fff8ef;box-shadow:0 6px 15px rgba(78,40,34,.16)}
             .sb-revive-confirm-actions button:hover:not(:disabled){filter:brightness(1.07)}
 
+
+            /* V66.2.299 — uma única peça de arraste, estável no DOM Alpine. */
+            .sb-death-drag-visual{
+                position:fixed!important;z-index:2147483000!important;
+                width:100px;height:100px;
+                pointer-events:none!important;visibility:visible;
+                display:grid;place-items:center;
+                transform-origin:center center;
+                contain:layout style;
+            }
+            .sb-death-drag-visual .sb-poly-die{
+                width:100px;height:100px;pointer-events:none!important;
+                visibility:visible!important;
+            }
+            .sb-death-floating .sb-death-die-launch.is-ghosted .sb-poly-die{
+                visibility:hidden!important;
+            }
+
+            /* V66.2.296 — Contra-Morte: dado físico retirado e lançado com o motor compartilhado.
+               A animação usa exclusivamente o motor SpellboundDiceFX já integrado. */
+            .sb-death-floating[data-death-visible="true"]{
+                position:fixed!important;
+                left:50%!important;top:50%!important;
+                right:auto!important;bottom:auto!important;
+                width:min(470px,calc(100vw - 24px))!important;
+                max-width:calc(100vw - 24px)!important;
+                margin:0!important;
+                transform:translate3d(-50%,-50%,0)!important;
+                z-index:285!important;
+            }
+            .sb-death-floating .sb-death-strip-inner{
+                padding:16px 18px 13px!important;
+                border-radius:18px!important;
+            }
+            .sb-death-floating .sb-death-strip-heading{
+                cursor:default!important;touch-action:auto!important;user-select:auto!important;
+                padding-bottom:10px!important;
+            }
+            .sb-death-floating .sb-death-strip-action{
+                grid-template-columns:minmax(0,1fr) 120px minmax(0,1fr)!important;
+                gap:12px!important;
+                min-height:119px!important;
+            }
+            .sb-death-floating .sb-death-die-home{width:120px!important;height:120px!important}
+            .sb-death-floating .sb-death-die-launch{
+                width:112px!important;height:112px!important;
+                touch-action:none!important;cursor:grab!important;user-select:none!important;
+                transition:opacity .14s ease!important;
+            }
+            .sb-death-floating .sb-death-die-launch:disabled{cursor:default!important}
+            .sb-death-floating .sb-death-die-launch:active:not(:disabled){cursor:grabbing!important}
+            .sb-death-floating .sb-death-die-launch.is-ghosted{opacity:.12!important}
+            .sb-death-floating .sb-death-die-launch.is-returning{opacity:.16!important}
+            .sb-death-return-flight{isolation:isolate;will-change:transform,opacity}
+            .sb-death-return-flight .sb-poly-die{width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 8px 8px rgba(30,22,20,.25))}
+            /* Não deixar uma miniatura parada enquanto o mesmo d20 rola na tela. */
+            .sb-death-floating .sb-death-die-launch.is-busy{opacity:.12!important}
+            .sb-death-floating .sb-death-die-launch .sb-poly-die{
+                transition:scale .20s ease,filter .20s ease!important;
+            }
+            .sb-death-floating .sb-death-die-launch:hover:not(:disabled) .sb-poly-die{
+                scale:1.035;
+            }
+            .sb-death-floating .sb-death-die-home-hint{
+                font-size:9px!important;letter-spacing:.02em;
+            }
+            /* O motor compartilhado anima 1/20 natural na rolagem.
+               Após o recolhimento, um brilho residual reforça o resultado
+               sem alterar o material nem a animação física do poliedro. */
+            @keyframes sb-death-home-critical-297{
+                0%{opacity:0;transform:scale(.90)}
+                16%{opacity:.75;transform:scale(1.05)}
+                44%{opacity:.30;transform:scale(1.01)}
+                67%{opacity:.55;transform:scale(1.04)}
+                100%{opacity:0;transform:scale(1.10)}
+            }
+            .sb-death-floating .sb-death-die-launch:is(.is-natural-20,.is-natural-1)::after{
+                content:"";position:absolute;inset:4px;border-radius:50%;
+                pointer-events:none;z-index:0;opacity:0;
+                background:radial-gradient(circle,rgba(251,196,80,.48),rgba(237,170,43,.12) 56%,transparent 74%);
+                animation:sb-death-home-critical-297 3.9s ease-out both;
+            }
+            .sb-death-floating .sb-death-die-launch.is-natural-1::after{
+                background:radial-gradient(circle,rgba(242,91,95,.48),rgba(192,48,58,.14) 56%,transparent 74%);
+            }
+            @media(prefers-reduced-motion:reduce){
+                .sb-death-floating .sb-death-die-launch:is(.is-natural-20,.is-natural-1)::after{animation:none!important}
+            }
+            @media(max-width:620px){
+                .sb-death-floating[data-death-visible="true"]{
+                    left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;
+                    width:min(420px,calc(100vw - 20px))!important;
+                    transform:translate3d(-50%,-50%,0)!important;
+                }
+                .sb-death-floating .sb-death-strip-action{
+                    grid-template-columns:minmax(0,1fr) 85px minmax(0,1fr)!important;
+                    gap:5px!important;min-height:95px!important;
+                }
+                .sb-death-floating .sb-death-die-home{width:85px!important;height:94px!important}
+                .sb-death-floating .sb-death-die-launch{width:85px!important;height:85px!important}
+                .sb-death-floating .sb-death-strip-inner{padding:12px 10px!important}
+            }
         </style>
     @endpush
 @endonce
@@ -3849,6 +3962,9 @@
         deathDieDrag: null,
         // A peça arrastada vive no body; jamais fica recortada pelo cabeçalho.
         deathDieGhost: null,
+        // Dado de arraste renderizado pelo Blade no portal próprio (não clonado).
+        deathDieVisualActive: false,
+        deathDieReturning: false,
         deathGhostFrame: null,
         deathGhostTarget: null,
         deathDieOffset: {x:0,y:0,tilt:0},
@@ -5714,53 +5830,69 @@
                 || this.deathRollPendingResult !== null) return;
             if (event.pointerType === 'mouse' && event.button !== 0) return;
             this.removeDeathDieGhost();
-            try{this.$refs?.deathSaveDie?.setPointerCapture?.(event.pointerId);}catch(_error){}
-            const rect=this.$refs?.deathSaveDie?.getBoundingClientRect();
+            // O portal Alpine pode mover o d20 para outro ponto do DOM.
+            // Capturar o ponteiro no próprio botão que recebeu o pointerdown
+            // evita depender de um $refs transitório durante o x-teleport.
+            const source=event.currentTarget || event.target?.closest?.('.sb-death-die-launch');
+            if(!source)return;
+            const rect=source.getBoundingClientRect();
+            try{source.setPointerCapture?.(event.pointerId);}catch(_error){}
             this.deathDieDrag = {
                 id:event.pointerId, fromX:event.clientX, fromY:event.clientY,
                 centerX:rect ? rect.left+rect.width/2 : event.clientX,
                 centerY:rect ? rect.top+rect.height/2 : event.clientY,
                 lastX:event.clientX,lastY:event.clientY,
                 lastTime:event.timeStamp || performance.now(),
-                worldX:event.clientX,worldY:event.clientY,
+                worldX:rect.left+rect.width/2,worldY:rect.top+rect.height/2,
                 vx:0,vy:0,tilt:0,moved:false,
                 samples:[{x:event.clientX,y:event.clientY,t:event.timeStamp||performance.now()}],
             };
             this.deathDieOffset = {x:0,y:0,tilt:0};
+            // A peça acompanha a mão desde o primeiro toque, e não apenas
+            // quando ultrapassa um limiar de deslocamento.
+            this.buildDeathDieGhost(this.deathDieDrag,source);
+            this.moveDeathDieGhost(this.deathDieDrag);
         },
 
-        buildDeathDieGhost(drag) {
-            if (this.deathDieGhost || !drag) return;
-            const button=this.$refs?.deathSaveDie;
-            const poly=button?.querySelector('.sb-poly-die');
-            if (!poly) return;
-            const ghost=document.createElement('div');
-            ghost.className='character-sheet-theme sb-death-drag-ghost';
-            ghost.setAttribute('data-theme',this.$root.closest('[data-theme]')?.getAttribute('data-theme')||'spellbound');
-            ghost.setAttribute('aria-hidden','true');
-            const art=poly.cloneNode(true);
-            // Não registrar uma segunda instância Alpine dentro da peça fantasma.
-            [art,...art.querySelectorAll('*')].forEach(node=>{
-                for(const attr of [...node.attributes]) {
-                    if (/^(?:x-|@|:)/.test(attr.name)) node.removeAttribute(attr.name);
-                }
+        // O d20 que acompanha a mão agora é uma instância real do componente
+        // Blade, hospedada em um x-teleport próprio. A cópia anterior criada por
+        // cloneNode não herdava de forma confiável o ciclo de vida/estilos Alpine.
+        buildDeathDieGhost(drag,source=null) {
+            if (!drag || this.deathDieVisualActive) return;
+            this.deathGhostTarget={x:drag.centerX,y:drag.centerY,tilt:0};
+            this.deathDieVisualActive=true;
+            // A peça original só fica apagada quando o portal já está ativo.
+            this.$nextTick(()=>{
+                if (!this.deathDieVisualActive) return;
+                this.deathDieGhost=this.$refs?.deathDragVisual||null;
+                this.flushDeathDieGhost();
             });
-            ghost.appendChild(art);
-            document.body.appendChild(ghost);
-            this.deathDieGhost=ghost;
-            button.classList.add('is-ghosted');
         },
 
-        // Coalescer eventos do mouse em um único transform por quadro.
+        deathGhostVisualStyle() {
+            const at=this.deathGhostTarget||{x:-150,y:-150,tilt:0};
+            const x=Number.isFinite(Number(at.x))?Number(at.x):-150;
+            const y=Number.isFinite(Number(at.y))?Number(at.y):-150;
+            const tilt=Number.isFinite(Number(at.tilt))?Number(at.tilt):0;
+            return `left:${x.toFixed(2)}px;top:${y.toFixed(2)}px;transform:translate3d(-50%,-50%,0) rotate(${tilt.toFixed(2)}deg);--sb-death-ghost-counter:${(-tilt).toFixed(2)}deg;`;
+        },
+
         flushDeathDieGhost() {
-            if(this.deathGhostFrame!==null){window.cancelAnimationFrame(this.deathGhostFrame);this.deathGhostFrame=null;}
-            const ghost=this.deathDieGhost, at=this.deathGhostTarget;
-            if(!ghost || !at)return;
-            ghost.style.transform=`translate3d(${at.x.toFixed(2)}px,${at.y.toFixed(2)}px,0) translate3d(-50%,-50%,0) rotate(${at.tilt.toFixed(2)}deg)`;
-            ghost.style.setProperty('--sb-death-ghost-counter',(-at.tilt).toFixed(2)+'deg');
+            if (this.deathGhostFrame!==null) {
+                window.cancelAnimationFrame(this.deathGhostFrame);
+                this.deathGhostFrame=null;
+            }
+            const ghost=this.$refs?.deathDragVisual;
+            const at=this.deathGhostTarget;
+            if (!ghost || !at || !this.deathDieVisualActive) return;
+            this.deathDieGhost=ghost;
+            ghost.style.left=Number(at.x).toFixed(2)+'px';
+            ghost.style.top=Number(at.y).toFixed(2)+'px';
+            ghost.style.transform=`translate3d(-50%,-50%,0) rotate(${Number(at.tilt).toFixed(2)}deg)`;
+            ghost.style.setProperty('--sb-death-ghost-counter',(-Number(at.tilt)).toFixed(2)+'deg');
         },
         moveDeathDieGhost(drag) {
-            if(!this.deathDieGhost || !drag)return;
+            if (!drag || !this.deathDieVisualActive) return;
             this.deathGhostTarget={x:Number(drag.worldX)||0,y:Number(drag.worldY)||0,tilt:Number(drag.tilt)||0};
             if(this.deathGhostFrame!==null)return;
             this.deathGhostFrame=window.requestAnimationFrame(()=>this.flushDeathDieGhost());
@@ -5772,11 +5904,16 @@
             const ghost=this.deathDieGhost;
             if(!ghost || !drag || !ghost.animate)return;
             const current=ghost.style.transform;
+            const startLeft=parseFloat(ghost.style.left)||drag.worldX;
+            const startTop=parseFloat(ghost.style.top)||drag.worldY;
             const speed=Math.max(.25,Math.min(1.6,impulse.speed||.5));
             const distance=Math.max(7,Math.min(16,13*speed));
             const dx=(impulse.vx/(impulse.speed||1))*distance;
             const dy=(impulse.vy/(impulse.speed||1))*distance;
-            const end=`translate3d(${(drag.worldX+dx).toFixed(2)}px,${(drag.worldY+dy).toFixed(2)}px,0) translate3d(-50%,-50%,0) rotate(${(drag.tilt+speed*55).toFixed(2)}deg)`;
+            const end=`translate3d(${dx.toFixed(2)}px,${dy.toFixed(2)}px,0) translate3d(-50%,-50%,0) rotate(${(drag.tilt+speed*55).toFixed(2)}deg)`;
+            // O deslocamento começa da posição corrente do próprio ghost.
+            ghost.style.left=startLeft.toFixed(2)+'px';
+            ghost.style.top=startTop.toFixed(2)+'px';
             ghost.animate([
                 {transform:current,opacity:1,offset:0},
                 {transform:end,opacity:.88,offset:1},
@@ -5784,12 +5921,17 @@
         },
 
         removeDeathDieGhost() {
-            if(this.deathGhostFrame!==null)window.cancelAnimationFrame(this.deathGhostFrame);
+            if(this.deathGhostFrame!==null) window.cancelAnimationFrame(this.deathGhostFrame);
             this.deathGhostFrame=null;
+            const ghost=this.deathDieGhost;
+            if(ghost){
+                ghost.getAnimations?.().forEach(animation=>animation.cancel());
+                ghost.style.removeProperty('transition');
+                ghost.style.removeProperty('opacity');
+            }
+            this.deathDieVisualActive=false;
             this.deathGhostTarget=null;
-            this.deathDieGhost?.remove();
             this.deathDieGhost=null;
-            this.$refs?.deathSaveDie?.classList.remove('is-ghosted');
         },
 
         putDeathDieGhostBack() {
@@ -5797,9 +5939,15 @@
             const rect=this.$refs?.deathSaveDie?.getBoundingClientRect();
             if (!ghost || !rect) {this.removeDeathDieGhost();return;}
             ghost.style.transition='transform .22s cubic-bezier(.2,.83,.25,1),opacity .22s ease';
-            ghost.style.transform=`translate3d(${(rect.left+rect.width/2).toFixed(2)}px,${(rect.top+rect.height/2).toFixed(2)}px,0) translate3d(-50%,-50%,0) rotate(0deg)`;
-            ghost.style.opacity='0';
-            window.setTimeout(()=>{if(this.deathDieGhost===ghost)this.removeDeathDieGhost();else ghost.remove();},210);
+            const oldX=parseFloat(ghost.style.left)||0;
+            const oldY=parseFloat(ghost.style.top)||0;
+            const dx=rect.left+rect.width/2-oldX;
+            const dy=rect.top+rect.height/2-oldY;
+            ghost.animate([
+                {transform:ghost.style.transform,opacity:1},
+                {transform:`translate3d(${dx.toFixed(2)}px,${dy.toFixed(2)}px,0) translate3d(-50%,-50%,0) rotate(0deg) scale(.82)`,opacity:0}
+            ],{duration:210,easing:'cubic-bezier(.2,.83,.25,1)',fill:'forwards'});
+            window.setTimeout(()=>{if(this.deathDieGhost===ghost)this.removeDeathDieGhost();},210);
         },
 
         moveDeathDieDrag(event) {
@@ -5856,7 +6004,9 @@
             this.deathDieDrag=null;
             // Clique e soltura lenta não rolam. O jogador precisa lançar
             // ativamente o d20, como os Dados Livres.
-            const thrown=traveled>=23 && impulse.speed>=.33;
+            const walked=(drag.samples||[]).reduce((sum,point,i,arr)=>i ? sum+Math.hypot(point.x-arr[i-1].x,point.y-arr[i-1].y) : 0,0);
+            // Mesmo gesto da bandeja: soltar devagar recolhe, impulso recente lança.
+            const thrown=traveled>=18 && walked>=27 && impulse.speed>=.72;
             if(thrown) {
                 this.continueDeathDieFlight(drag,impulse);
                 void this.rollDeathSave({
@@ -5973,7 +6123,7 @@
             // física dos ataques. Com origem: arremesso igual aos Dados Livres.
             const token=fx.start({
                 kind:'death',
-                label:'Salvamento contra a morte',
+                label:'Teste contra morte',
                 expression:'1d20',
                 parts:[{label:'d20',expression:'1d20',initialFace:'?'}],
                 ...(origin ? {
@@ -5983,10 +6133,11 @@
             });
             if (!token) {
                 this.removeDeathDieGhost();
-                this.deathRollError='Conclua a rolagem atual antes de realizar este salvamento.';
+                this.deathRollError='Conclua a rolagem atual antes de realizar este teste.';
                 return;
             }
             this.deathRolling=true;
+            this.deathDieReturning=false;
             this.deathRollError=null;
             this.deathRollSettled=false;
             this.deathRollResult=null;
@@ -6006,7 +6157,7 @@
                 if (!Number.isInteger(face) || face<1 || face>20)
                     throw new Error('A API não retornou uma face válida de d20.');
                 const finished=await fx.finish(token,{
-                    label:'Salvamento contra a morte',
+                    label:'Teste contra morte',
                     expression:'1d20',
                     total:face,
                     rolls:[face],
@@ -6018,7 +6169,9 @@
                 this.deathRollResult=face;
                 this.deathRollSettled=true;
                 this.deathRollPendingResult=face;
-                // Aplica o resultado apenas após a animação terminar.
+                // Após a física compartilhada exibir o valor, o dado se recolhe
+                // visualmente para o seu lugar; o resultado não é perdido.
+                await this.returnDeathDieFromStage(face);
                 await this.commitDeathSaveRoll();
             } catch(error) {
                 this.removeDeathDieGhost();
@@ -6033,6 +6186,42 @@
                 this.deathRolling=false;
                 this.deathDieOffset={x:0,y:0,tilt:0};
             }
+        },
+
+        async returnDeathDieFromStage(face) {
+            const home=this.$refs?.deathSaveDie;
+            if(!home || !this.deathSavePanelVisible()) return;
+            const target=home.getBoundingClientRect();
+            // Usamos o poliedro que realmente aterrissou no palco compartilhado.
+            // Não criamos outra física: esta é apenas a animação de recolhimento.
+            const die=[...document.querySelectorAll('.attack-v139-die.is-landed .sb-poly-die')]
+                .find(node=>node.getBoundingClientRect().width>0);
+            if(!die)return;
+            const source=die.getBoundingClientRect();
+            const copy=die.cloneNode(true);
+            [copy,...copy.querySelectorAll('*')].forEach(node=>{
+                for(const attr of [...node.attributes]) {
+                    if(/^(?:x-|@|:)/.test(attr.name))node.removeAttribute(attr.name);
+                }
+            });
+            const layer=document.createElement('div');
+            layer.className='character-sheet-theme sb-death-return-flight';
+            layer.setAttribute('data-theme',home.closest('[data-theme]')?.getAttribute('data-theme')||'spellbound');
+            layer.setAttribute('aria-hidden','true');
+            layer.style.cssText=`position:fixed;left:${source.left}px;top:${source.top}px;width:${source.width}px;height:${source.height}px;z-index:455;pointer-events:none;`;
+            layer.appendChild(copy);
+            document.body.appendChild(layer);
+            this.deathDieReturning=true;
+            const dx=target.left+target.width/2-(source.left+source.width/2);
+            const dy=target.top+target.height/2-(source.top+source.height/2);
+            const travel=layer.animate([
+                {transform:'translate3d(0,0,0) rotate(0deg) scale(1)',opacity:1,offset:0},
+                {transform:`translate3d(${dx*.35}px,${dy*.37-26}px,0) rotate(-15deg) scale(.93)`,opacity:1,offset:.48},
+                {transform:`translate3d(${dx}px,${dy}px,0) rotate(0deg) scale(.82)`,opacity:0,offset:1},
+            ],{duration:530,easing:'cubic-bezier(.23,.7,.25,1)',fill:'forwards'});
+            try{await travel.finished;}catch(_error){}
+            layer.remove();
+            this.deathDieReturning=false;
         },
 
         async commitDeathSaveRoll() {
@@ -6909,80 +7098,40 @@
                     null;
             }
 
-            /*
-             * Zera um frame antes para reiniciar corretamente a animação
-             * quando vários golpes chegam em sequência.
-             */
-            this.hpImpactKind =
-                null;
+            // Atualização atômica: não apaga a imagem entre duas pancadas.
+            // CSSAnimations são reiniciadas após o DOM receber os novos valores,
+            // sem esconder os overlays nem provocar um frame vazio.
+            this.hpImpactKind = kind;
+            this.hpImpactDamageAmount = damageAmount;
+            this.hpImpactShieldAmount = shieldAmount;
+            this.hpImpactBonusAmount = effectiveBonusAmount;
+            this.hpImpactStrength = this.resolveHpImpactStrength(
+                damageAmount + shieldAmount + effectiveBonusAmount || normalizedAmount,
+                forcedStrength
+            );
+            this.shakingRed = damageAmount > 0;
+            this.shakingBlue = shieldAmount > 0;
+            this.flashingGreen = kind === 'heal';
 
-            this.hpImpactDamageAmount =
-                0;
-
-            this.hpImpactShieldAmount =
-                0;
-
-            this.hpImpactBonusAmount =
-                0;
-
-            this.shakingRed =
-                false;
-
-            this.shakingBlue =
-                false;
-
-            this.flashingGreen =
-                false;
-
+            const duration = this.hpImpactStrength === 'heavy' ? 950
+                : this.hpImpactStrength === 'medium' ? 720 : 570;
             this.$nextTick(() => {
-                this.hpImpactKind =
-                    kind;
-
-                this.hpImpactDamageAmount =
-                    damageAmount;
-
-                this.hpImpactShieldAmount =
-                    shieldAmount;
-
-                this.hpImpactBonusAmount =
-                    effectiveBonusAmount;
-
-                this.hpImpactStrength =
-                    this.resolveHpImpactStrength(
-                        Math.max(
-                            normalizedAmount,
-                            normalizedSecondary,
-                            normalizedBonus
-                        ),
-                        forcedStrength
-                    );
-
-                this.shakingRed =
-                    damageAmount > 0;
-
-                this.shakingBlue =
-                    shieldAmount > 0;
-
-                this.flashingGreen =
-                    kind === 'heal';
-
-                const duration =
-                    this.hpImpactStrength === 'heavy'
-                        ? 820
-                        : (
-                            this.hpImpactStrength === 'medium'
-                                ? 640
-                                : 480
-                        );
-
-                this.hpImpactTimer =
-                    window.setTimeout(
-                        () => {
-                            this.clearHpImpact();
-                        },
-                        duration
-                    );
+                const root = this.$refs?.hpImpactStage;
+                if (!root) return;
+                root.querySelectorAll(
+                    '.hero-data-impact-rig, .hero-data-impact, .hero-data-impact-damage-slash, .hp-damage-sweep, .hp-shield-impact'
+                ).forEach(el => {
+                    el.getAnimations().forEach(animation => {
+                        if (typeof CSSAnimation !== 'undefined' && animation instanceof CSSAnimation) {
+                            animation.cancel();
+                            animation.play();
+                        }
+                    });
+                });
             });
+            this.hpImpactTimer = window.setTimeout(() => {
+                this.clearHpImpact();
+            }, duration);
         },
 
 
@@ -7039,38 +7188,27 @@
                     null;
             }
 
-            /*
-             * Esconde antes de mostrar novamente para reiniciar a animação
-             * mesmo quando o usuário aperta +1/-1 em sequência rápida.
-             */
-            this.hpFeedbackVisible =
-                false;
+            this.hpFeedbackKind = kind;
+            this.hpFeedbackAmount = normalizedAmount;
+            this.hpFeedbackSecondaryAmount = normalizedSecondary;
+            this.hpFeedbackVisible = true;
 
             this.$nextTick(() => {
-                this.hpFeedbackKind =
-                    kind;
-
-                this.hpFeedbackAmount =
-                    normalizedAmount;
-
-                this.hpFeedbackSecondaryAmount =
-                    normalizedSecondary;
-
-                this.hpFeedbackVisible =
-                    true;
-
-                this.hpFeedbackTimer =
-                    window.setTimeout(
-                        () => {
-                            this.hpFeedbackVisible =
-                                false;
-
-                            this.hpFeedbackTimer =
-                                null;
-                        },
-                        1150
-                    );
+                const stage = this.$refs?.hpImpactStage;
+                const bubble = stage?.querySelector('.hero-hp-feedback');
+                if (!bubble) return;
+                // Recomeça a transição do número sem remover o balão do DOM.
+                bubble.getAnimations().forEach(animation => {
+                    if (typeof CSSAnimation !== 'undefined' && animation instanceof CSSAnimation) {
+                        animation.cancel();
+                        animation.play();
+                    }
+                });
             });
+            this.hpFeedbackTimer = window.setTimeout(() => {
+                this.hpFeedbackVisible = false;
+                this.hpFeedbackTimer = null;
+            }, 1150);
         },
 
 
@@ -8441,16 +8579,17 @@
         syncDeathSaveAvailability(isDying)
     "
 
+    @pointermove.window="moveDeathDieDrag($event)"
+    @pointerup.window="releaseDeathDieDrag($event)"
+    @pointercancel.window="cancelDeathDieDrag()"
+    @blur.window="cancelDeathDieDrag()"
     @character-turn-state.window="syncDeathTurnState($event.detail)"
-    @pointermove.window="moveDeathDieDrag($event); moveDeathPanelDrag($event)"
-    @pointerup.window="releaseDeathDieDrag($event); endDeathPanelDrag()"
-    @pointercancel.window="cancelDeathDieDrag(); endDeathPanelDrag()"
-    @resize.window="clampDeathPanelPosition()"
     @character-equipment-updated.window="
         syncDefenseEquipment(
             $event.detail?.item
         )
     "
+    x-ref="hpImpactStage"
     :data-health-state="healthState"
     :data-impact-kind="hpImpactKind || 'none'"
     :data-impact-strength="hpImpactStrength"
@@ -9867,7 +10006,7 @@
                 ></span>
             </span>
 
-            <span x-text="morquenRuleActive ? 'Cicatrizes' : 'Último fôlego'"></span>
+            <span x-text="'Teste contra morte'"></span>
             <span class="sb-death-tab-count" x-text="deathSaveSuccesses+' / '+deathSaveFailures"></span>
 
             <svg
@@ -10669,25 +10808,23 @@
         :data-death-visible="deathSavePanelVisible() ? 'true' : 'false'"
         x-cloak
         x-transition:enter="transition ease-out duration-250"
-        x-transition:enter-start="opacity-0 -translate-y-2"
-        x-transition:enter-end="opacity-100 translate-y-0"
+        x-transition:enter-start="opacity-0"
+        x-transition:enter-end="opacity-100"
         x-transition:leave="transition ease-in duration-150"
         x-transition:leave-start="opacity-100"
         x-transition:leave-end="opacity-0"
         class="sb-death-strip sb-death-floating character-sheet-theme"
         data-theme="{{ $characterTheme }}"
         x-ref="deathFloatingPanel"
-        :style="deathPanelStyle()"
-        x-init="restoreDeathPanelPosition()"
-        aria-label="Salvamentos contra a morte"
+        aria-label="Teste contra morte"
     >
         <div class="sb-death-strip-inner">
-            <div class="sb-death-strip-heading" @pointerdown="beginDeathPanelDrag($event)" :class="{'is-moving':!!deathPanelDragging}">
+            <div class="sb-death-strip-heading">
                 <div class="sb-death-strip-identity">
                     <div>
-                        <strong x-text="morquenRuleActive ? 'Cicatrizes do Passado' : 'Último fôlego'">Salvamentos contra a morte</strong>
+                        <strong x-text="'Teste contra morte'">Teste contra morte</strong>
                         <p class="sb-death-strip-subtitle"
-                           x-text="deathRolling ? 'Rolando…' : deathTurnSeen && deathTurnResolved ? 'Turno resolvido' : 'Arraste e solte o d20'"></p>
+                           x-text="deathRolling ? 'Dado em movimento…' : deathTurnSeen && deathTurnResolved ? 'Turno resolvido' : 'Segure o D20 e lance-o'"></p>
                     </div>
                 </div>
                 <button type="button" class="sb-death-strip-collapse" @click="closeDeathDrawer()"
@@ -10709,11 +10846,14 @@
 
                 <div class="sb-death-die-home">
                     <button type="button" x-ref="deathSaveDie" class="sb-death-die-launch"
-                            :class="{'is-busy':deathRolling, 'is-grabbed':!!deathDieDrag}"
+                            :class="{'is-busy':deathRolling,'is-returning':deathDieReturning,'is-grabbed':!!deathDieDrag,'is-ghosted':deathDieVisualActive,'is-natural-20':deathRollResult===20,'is-natural-1':deathRollResult===1}"
                             :disabled="deathRolling || deathRollPendingResult!==null || (deathTurnSeen && deathTurnResolved)"
                             @pointerdown.stop.prevent="beginDeathDieDrag($event)"
-                            :style="deathDieStyle()"
-                            aria-label="Arrastar e lançar o d20 de salvamento contra a morte" title="Segure e arremesse o d20 para realizar o salvamento">
+                            @pointermove.stop="moveDeathDieDrag($event)"
+                            @pointerup.stop="releaseDeathDieDrag($event)"
+                            @pointercancel.stop="cancelDeathDieDrag()"
+                            @click.stop.prevent
+                            aria-label="Segure o D20 e lance-o" title="Segure o D20 e lance-o">
                         <x-ui.poly-die :sides="20" size="100">
                             <span class="tabular-nums" x-text="deathRollResult === null ? '?' : String(deathRollResult)"></span>
                         </x-ui.poly-die>
@@ -10746,6 +10886,23 @@
     </template>
     </template>
 
+
+    {{-- V66.2.299 — D20 de Contra-Morte na mão: renderizado uma vez pelo Blade.
+         Portal separado da janela centralizada evita transform e overflow do painel.
+         Este dado é apenas a peça durante o arraste; a rolagem usa SpellboundDiceFX. --}}
+    <template x-teleport="body">
+        <div x-ref="deathDragVisual"
+             x-show="deathDieVisualActive" x-cloak
+             :style="deathGhostVisualStyle()"
+             :class="{'is-picked-up':!!deathDieDrag}"
+             class="character-sheet-theme sb-death-drag-ghost sb-death-drag-visual"
+             data-theme="{{ $characterTheme }}"
+             aria-hidden="true">
+            <x-ui.poly-die :sides="20" size="100">
+                <span x-text="deathRollResult === null ? '?' : String(deathRollResult)"></span>
+            </x-ui.poly-die>
+        </div>
+    </template>
 
     {{-- ============================================================
          MODAL DE VIDA — V2

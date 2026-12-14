@@ -742,6 +742,9 @@
                     else {
                         this.freeDice=[];
                         this.takenKeys=[];
+                        // O conjunto foi guardado em sessionStorage: não permitir que
+                        // uma abertura futura sobrescreva a memória com bandeja vazia.
+                        this.dicePool=[];
                     }
                 },
                 closeTray(){
@@ -1434,6 +1437,7 @@
                             this.closeAfterRoll=false;
                             this.freeDice=[];
                             this.takenKeys=[];
+                            this.dicePool=[];
                         }
                     }
                 },

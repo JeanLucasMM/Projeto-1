@@ -396,7 +396,25 @@ class CharacterCreationService
                 );
             }
 
-            if (filled($data['origin_feat']['name'] ?? null)) {
+            // Usa o mesmo tipo feat da ficha, mas admite vários talentos e fontes.
+            // O campo origin_feat antigo permanece aceito apenas por compatibilidade.
+            foreach (($data['creation_feats'] ?? []) as $feat) {
+                $name = trim((string) ($feat['name'] ?? ''));
+                if ($name === '') {
+                    continue;
+                }
+                $source = ($feat['source'] ?? '') === 'species'
+                    ? $data['species']
+                    : $data['background'];
+                $initialFeatures[] = $this->initialFeature(
+                    'feat',
+                    $name,
+                    $source,
+                    $feat['description'] ?? null
+                );
+            }
+
+            if (empty($data['creation_feats']) && filled($data['origin_feat']['name'] ?? null)) {
                 $initialFeatures[] = $this->initialFeature(
                     'feat',
                     trim((string) $data['origin_feat']['name']),

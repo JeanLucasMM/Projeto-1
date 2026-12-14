@@ -477,6 +477,40 @@
             @media(prefers-reduced-motion:reduce){
                 .sb-dice-icon-action{transition:none!important}
             }
+            /* V66.2.271 — recolhimento por compositor, sem keyframe CSS concorrente. */
+            .sb-free-staged-field .sb-free-staged-die.is-storing,
+            .sb-free-staged-field .sb-free-staged-die.is-storing.is-dragging {
+                animation:none!important;transition:none!important;pointer-events:none!important;
+                will-change:transform,opacity;
+            }
+            .sb-dice-dock-panel.is-return-target .sb-dice-case {
+                outline:2px solid color-mix(in srgb,var(--theme-accent) 66%,transparent);
+                outline-offset:3px;
+                filter:drop-shadow(0 0 13px color-mix(in srgb,var(--theme-accent) 26%,transparent));
+            }
+            /* A face conserva seu material. Só o halo e as partículas reagem ao crítico. */
+            .sb-free-staged-die.is-natural-20 {--sb-free-crit-rgb:247,188,76;--sb-free-crit-soft:255,237,169}
+            .sb-free-staged-die.is-natural-1 {--sb-free-crit-rgb:221,66,80;--sb-free-crit-soft:255,159,159}
+            .sb-free-staged-die:is(.is-natural-20,.is-natural-1):not(.is-storing)::before {
+                content:"";position:absolute;inset:-21px;pointer-events:none;z-index:-1;border-radius:50%;
+                background:radial-gradient(circle,rgba(var(--sb-free-crit-soft),.29),rgba(var(--sb-free-crit-rgb),.16) 48%,transparent 74%);
+                filter:blur(10px);opacity:0;animation:sb-free-crit-glow 4.15s ease-out both;
+            }
+            @keyframes sb-free-crit-glow {0%{opacity:0;scale:.8}13%{opacity:1;scale:1.08}45%{opacity:.64;scale:1}72%{opacity:.82;scale:1.12}100%{opacity:0;scale:1.16}}
+            .sb-free-staged-die .sb-free-crit-motes {position:absolute;inset:-20px;pointer-events:none;z-index:1}
+            .sb-free-staged-die .sb-free-crit-motes i {
+                position:absolute;left:var(--mx);top:var(--my);width:4px;height:5px;border-radius:50%;
+                background:radial-gradient(ellipse,rgba(var(--sb-free-crit-soft),.9),rgba(var(--sb-free-crit-rgb),.4) 55%,transparent);
+                opacity:0;animation:sb-free-crit-mote 2.05s ease-out var(--delay) 2 both;
+            }
+            .sb-free-staged-die .sb-free-crit-motes i:nth-child(1){--mx:12%;--my:30%;--dx:-11px;--dy:-24px;--delay:-.3s}
+            .sb-free-staged-die .sb-free-crit-motes i:nth-child(2){--mx:81%;--my:62%;--dx:9px;--dy:-28px;--delay:-.8s}
+            .sb-free-staged-die .sb-free-crit-motes i:nth-child(3){--mx:50%;--my:6%;--dx:5px;--dy:-16px;--delay:-.1s}
+            .sb-free-staged-die .sb-free-crit-motes i:nth-child(4){--mx:27%;--my:91%;--dx:-8px;--dy:-34px;--delay:-1s}
+            .sb-free-staged-die .sb-free-crit-motes i:nth-child(5){--mx:92%;--my:24%;--dx:12px;--dy:-19px;--delay:-.6s}
+            .sb-free-staged-die .sb-free-crit-motes i:nth-child(6){--mx:6%;--my:67%;--dx:-5px;--dy:-30px;--delay:-1.3s}
+            @keyframes sb-free-crit-mote {0%{opacity:0;transform:translate3d(0,4px,0) scale(.6)}22%{opacity:.92}100%{opacity:0;transform:translate3d(var(--dx),var(--dy),0) scale(.5)}}
+            @media(prefers-reduced-motion:reduce){.sb-free-staged-die .sb-free-crit-motes i,.sb-free-staged-die:is(.is-natural-20,.is-natural-1)::before{animation:none!important;opacity:0!important}}
         </style>
     @endpush
     <script>
@@ -655,26 +689,38 @@
                     this.freeDice=[];
                     this.error='';
                 },
+                // Recolhimento visual único: um dado por vez, sem cancelar o gesto de arraste.
                 storeFreeDice(dice) {
                     const ids=new Set((dice||[]).map(item=>item.id));
-                    if(!ids.size)return;
-                    const selected=this.freeDice.filter(item=>ids.has(item.id));
-                    selected.forEach(item=>{item.storing=true;item.selected=false;});
-                    const launcher=this.expanded ? this.$refs?.freeDiceWell : document.querySelector('[data-sb-tool="dice"]');
-                    const target=launcher?.getBoundingClientRect();
+                    const selected=this.freeDice.filter(item=>ids.has(item.id)&&!item.storing&&!item.launching);
+                    if(!selected.length)return;
+                    selected.forEach(item=>{
+                        if(this.placingFrames[item.id]){
+                            window.cancelAnimationFrame(this.placingFrames[item.id]);
+                            delete this.placingFrames[item.id];
+                        }
+                        item.storing=true;item.selected=false;item.justPlaced=false;
+                        item.vx=0;item.vy=0;item.angularVelocity=0;item.impact=0;
+                    });
                     this.returnHover=false;
                     this.$nextTick(()=>{
                         const jobs=selected.map(async item=>{
                             const el=document.querySelector(`.sb-free-staged-die[data-free-die-id="${item.id}"]`);
-                            if(!target||!el?.animate)return;
+                            const target=this.expanded
+                                ? this.$refs?.freeDiceWell?.querySelector(`[data-sb-die-sides="${item.sides}"]`) || this.$refs?.freeDiceWell
+                                : document.querySelector('[data-sb-tool="dice"]');
+                            if(!el?.animate||!target)return;
                             const rect=el.getBoundingClientRect();
-                            const dx=(target.left+target.width/2)-(rect.left+rect.width/2);
-                            const dy=(target.top+target.height/2)-(rect.top+rect.height/2);
+                            const dest=target.getBoundingClientRect();
+                            const dx=dest.left+dest.width/2-(rect.left+rect.width/2);
+                            const dy=dest.top+dest.height/2-(rect.top+rect.height/2);
+                            const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
                             const animation=el.animate([
-                                {translate:'0px 0px',scale:'1',opacity:1},
-                                {translate:`${dx}px ${dy}px`,scale:'.16',opacity:0},
-                            ],{duration:320,easing:'cubic-bezier(.3,.08,.62,1)',fill:'forwards'});
-                            try {await animation.finished;}catch(_error){}
+                                {offset:0,transform:'translate(-50%,-50%) translate3d(0,0,0) scale(1)',opacity:1},
+                                {offset:.28,transform:`translate(-50%,-50%) translate3d(${dx*.17}px,${dy*.17-12}px,0) scale(1.07)`,opacity:1},
+                                {offset:1,transform:`translate(-50%,-50%) translate3d(${dx}px,${dy}px,0) scale(.14)`,opacity:0},
+                            ],{duration:reduced?1:420,easing:'cubic-bezier(.22,.7,.23,1)',fill:'forwards'});
+                            try{await animation.finished;}catch(_error){}
                         });
                         Promise.allSettled(jobs).then(()=>{
                             this.freeDice=this.freeDice.filter(item=>!ids.has(item.id));
@@ -714,11 +760,12 @@
                 dieDragNearDock(x,y) {
                     const launcher=document.querySelector('[data-sb-tool="dice"]');
                     const panel=this.expanded ? this.$refs?.freeDicePanel : null;
-                    return [launcher,panel].filter(Boolean).some(node=>{
+                    const well=this.expanded ? this.$refs?.freeDiceWell : null;
+                    return [well,panel,launcher].filter(Boolean).some(node=>{
                         const bounds=node.getBoundingClientRect();
-                        const p=node===launcher?18:8;
-                        return x>=bounds.left-p && x<=bounds.right+p
-                            && y>=bounds.top-p && y<=bounds.bottom+p;
+                        const padding=node===launcher?26:node===well?25:12;
+                        return x>=bounds.left-padding&&x<=bounds.right+padding
+                            && y>=bounds.top-padding&&y<=bounds.bottom+padding;
                     });
                 },
                 startDragPhysics(){
@@ -755,8 +802,8 @@
                         const goalX=member.startX+tx;
                         const goalY=member.startY+ty;
                         const lag=(i%4)*.011;
-                        const k=.205-lag;
-                        const damping=Math.pow(.785-lag,dt);
+                        const k=.245-lag;
+                        const damping=Math.pow(.75-lag,dt);
                         die.vx=((Number(die.vx)||0)+(goalX-die.x)*k*dt)*damping;
                         die.vy=((Number(die.vy)||0)+(goalY-die.y)*k*dt)*damping;
                         die.x+=die.vx*dt;
@@ -924,7 +971,7 @@
                         if(index===0)return 0;
                         return sum+Math.hypot(point.x-array[index-1].x,point.y-array[index-1].y);
                     },0);
-                    const shouldThrow=displacement>=18 && walked>=24 && impulse.speed>=.34;
+                    const shouldThrow=displacement>=18 && walked>=24 && impulse.speed>=.48;
                     if(!shouldThrow){
                         this.settlePlacedDice(drag,selected);
                         return;
@@ -1139,7 +1186,7 @@
                             :aria-expanded="helpOpen ? 'true' : 'false'" aria-label="Como usar os dados" title="Ajuda">?</button>
                     <div class="sb-dice-dock-grid" x-ref="freeDiceWell" role="group" aria-label="Dados disponíveis na bandeja">
                         @foreach([4,6,8,10,12,20,100] as $sides)
-                            <button type="button" class="sb-dice-choice {{ $sides === 100 ? 'is-percentile' : '' }}"
+                            <button type="button" class="sb-dice-choice {{ $sides === 100 ? 'is-percentile' : '' }}" data-sb-die-sides="{{ $sides }}"
                                     @pointerdown.stop.prevent="beginTrayPull({{ $sides }},$event)"
                                     @keydown.enter.prevent="addFreeDie({{ $sides }})" @keydown.space.prevent="addFreeDie({{ $sides }})"
                                     :disabled="!canAddFreeDie({{ $sides }})" title="Arrastar d{{ $sides }} para a mesa" aria-label="Retirar d{{ $sides }} da bandeja">
@@ -1193,7 +1240,7 @@
             <template x-for="die in freeDice" :key="die.id">
                 <div class="sb-free-staged-die" :data-sides="die.sides" :style="freeDiePositionStyle(die)"
                      :data-free-die-id="die.id"
-                     :class="{'is-dragging':freeDieDrag?.ids?.includes(die.id)||die.heldForHandoff,'is-selected':die.selected,'is-launching':die.launching,'is-returned':die.justLanded,'is-storing':die.storing,'is-placed':die.justPlaced}"
+                     :class="{'is-dragging':freeDieDrag?.ids?.includes(die.id)||die.heldForHandoff,'is-selected':die.selected,'is-launching':die.launching,'is-returned':die.justLanded,'is-storing':die.storing,'is-placed':die.justPlaced,'is-natural-20':die.sides===20&&die.face===20,'is-natural-1':die.sides===20&&die.face===1}"
                      @pointerdown.stop.prevent="beginFreeDieDrag(die,$event)"
                      @contextmenu.stop.prevent="removeFreeDie(die.id)"
                      @dblclick.stop.prevent="throwFreeDie(die)"
@@ -1202,6 +1249,9 @@
                      tabindex="0" role="button" :aria-pressed="die.selected?'true':'false'"
                      :title="'d'+die.sides+' · Arraste para rolar · Solte na bandeja para guardar · Shift+arrastar: lançar grupo'"
                      :aria-label="'d'+die.sides+' · '+(die.selected?'Selecionado':'Não selecionado')+' · Clique para escolher; Shift e clique para selecionar vários; Shift e arraste para lançar o grupo'">
+                    <template x-if="die.sides===20&&(die.face===20||die.face===1)&&!die.storing">
+                        <span class="sb-free-crit-motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                    </template>
                     @foreach([4,6,8,10,12,20] as $sides)
                         <template x-if="die.sides === {{ $sides }}">
                             <x-ui.poly-die :sides="$sides" size="64"><span x-text="die.face==null ? '?' : String(die.face)"></span></x-ui.poly-die>

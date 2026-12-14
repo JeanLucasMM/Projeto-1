@@ -1,4 +1,4 @@
-{{-- V66.2.168 — ferramentas exclusivas da ficha, integradas visualmente ao navegador esquerdo. --}}
+{{-- V66.2.273 — ferramentas exclusivas da ficha, com ícones de peso visual harmonizado. --}}
 <style>
             .sb-sheet-tools-sidebar {
                 position:fixed;left:7px;top:min(var(--sb-sheet-tools-top,174px),calc(100dvh - 153px));
@@ -16,10 +16,42 @@
             .sb-sheet-tools-sidebar .sb-nav83__link.is-return-target {box-shadow:0 0 0 2px rgba(140,75,58,.28)}
             .sb-sheet-tools-sidebar .sb-nav83__link:focus-visible {outline:2px solid #b08a61;outline-offset:1px}
             .sb-sheet-tools-sidebar .sb-nav83__link svg {width:22px;height:22px;stroke-width:1.85;fill:none;stroke:currentColor}
+            /* D20: arte original, com contorno perceptível sem aumentar em excesso a silhueta. */
+            /* D20: reforço intermediário das linhas do PNG original.
+               Cinco máscaras (centro + 4 eixos), com deslocamentos discretos,
+               preservam a geometria interna e evitam preenchimento excessivo. */
             .sb-sheet-tools-sidebar__dice-icon {
-                width:29px;height:29px;display:block;background-color:currentColor;
-                -webkit-mask:url('{{ asset('images/navigation/d20-top-view-icon.png') }}') center/contain no-repeat;
-                mask:url('{{ asset('images/navigation/d20-top-view-icon.png') }}') center/contain no-repeat;
+                --sb-d20-art: url('{{ asset('images/navigation/d20-top-view-icon.png') }}');
+                width:24px;height:24px;flex:none;display:block;
+                background-color:currentColor;
+                -webkit-mask-image:
+                    var(--sb-d20-art),var(--sb-d20-art),var(--sb-d20-art),
+                    var(--sb-d20-art),var(--sb-d20-art);
+                mask-image:
+                    var(--sb-d20-art),var(--sb-d20-art),var(--sb-d20-art),
+                    var(--sb-d20-art),var(--sb-d20-art);
+                -webkit-mask-position:
+                    50% 50%,
+                    calc(50% + .38px) 50%,
+                    calc(50% - .38px) 50%,
+                    50% calc(50% + .38px),
+                    50% calc(50% - .38px);
+                mask-position:
+                    50% 50%,
+                    calc(50% + .38px) 50%,
+                    calc(50% - .38px) 50%,
+                    50% calc(50% + .38px),
+                    50% calc(50% - .38px);
+                -webkit-mask-size:contain;
+                mask-size:contain;
+                -webkit-mask-repeat:no-repeat;
+                mask-repeat:no-repeat;
+                -webkit-mask-composite:source-over;
+                mask-composite:add;
+            }
+            /* Calculadora: mesmo tamanho nominal dos atalhos principais, traço sem excesso. */
+            .sb-sheet-tools-sidebar .sb-nav83__link[data-sb-tool="calculator"] svg {
+                width:22px;height:22px;stroke-width:2.05;flex:none;
             }
             .sb-sheet-tools-sidebar .sb-nav83__tooltip {
                 position:absolute;left:51px;top:50%;transform:translate(-3px,-50%);
@@ -95,7 +127,7 @@
         <button type="button" class="sb-nav83__link" data-sb-tool="dice"
                 x-bind:class="{'is-open':diceOpen,'is-return-target':returnHover}"
                 x-on:click="window.dispatchEvent(new CustomEvent('spellbound:toggle-dice-tray'))"
-                x-bind:aria-expanded="diceOpen?'true':'false"
+                x-bind:aria-expanded="diceOpen?'true':'false'"
                 aria-label="Abrir ou fechar bandeja de dados" title="Bandeja de dados">
             <span class="sb-sheet-tools-sidebar__dice-icon" aria-hidden="true"></span>
             <span class="sb-nav83__tooltip">Bandeja de dados</span>
@@ -103,9 +135,9 @@
         <button type="button" class="sb-nav83__link" data-sb-tool="calculator"
                 x-bind:class="{'is-open':calculatorOpen}"
                 x-on:click="window.dispatchEvent(new CustomEvent('spellbound:toggle-calculator'))"
-                x-bind:aria-expanded="calculatorOpen?'true':'false"
+                x-bind:aria-expanded="calculatorOpen?'true':'false'"
                 aria-label="Abrir ou fechar calculadora" title="Calculadora de dados">
-            <svg viewBox="0 0 24 24" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="2.3"/><rect x="8" y="5.5" width="8" height="4" rx=".8"/><path d="M8.5 13h1m4.5 0h1m-6.5 3.5h1m4.5 0h1M8.5 20h1m4.5 0h1"/></svg>
+            <svg viewBox="3 1.5 18 21" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="2.3"/><rect x="8" y="5.5" width="8" height="4" rx=".8"/><path d="M8.5 13h1m4.5 0h1m-6.5 3.5h1m4.5 0h1M8.5 20h1m4.5 0h1"/></svg>
             <span class="sb-nav83__tooltip">Calculadora de dados</span>
         </button>
     </div>

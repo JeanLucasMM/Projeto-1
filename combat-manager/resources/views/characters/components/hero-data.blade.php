@@ -793,6 +793,65 @@
 
 
             /* ==============================================================
+               STATUS NO ESCURO — SEM FAIXAS CLARAS
+               As regras de Ferido/Crítico acima usam gradientes de pergaminho.
+               Nos temas noturnos, conservamos o sinal de alerta com tons
+               âmbar/vermelho discretos sobre a superfície temática.
+            ============================================================== */
+
+            /* Superfícies noturnas opacas: a foto não aparece através da barra. */
+            .character-sheet-theme[data-theme="midnight"] .hero-data-status-strip {
+                --hero-status-opaque-surface: #202830;
+            }
+
+            .character-sheet-theme[data-theme="obsidian"] .hero-data-status-strip {
+                --hero-status-opaque-surface: #232429;
+            }
+
+            .character-sheet-theme:is([data-theme="midnight"], [data-theme="obsidian"])
+            .hero-data-status-strip {
+                background: var(--hero-status-opaque-surface) !important;
+                border-color: var(--theme-border) !important;
+                box-shadow: 0 2px 6px rgba(0,0,0,.18) !important;
+            }
+
+            .character-sheet-theme:is([data-theme="midnight"], [data-theme="obsidian"])
+            .hero-header-v22[data-health-state="bloodied"]
+            .hero-data-status-strip {
+                background: linear-gradient(90deg,
+                    color-mix(in srgb, var(--hero-status-opaque-surface) 82%, #b45309 18%) 0%,
+                    var(--hero-status-opaque-surface) 45%) !important;
+                border-color: rgba(217,119,6,.32) !important;
+            }
+
+            .character-sheet-theme:is([data-theme="midnight"], [data-theme="obsidian"])
+            .hero-header-v22[data-health-state="critical"]
+            .hero-data-status-strip {
+                background: linear-gradient(90deg,
+                    color-mix(in srgb, var(--hero-status-opaque-surface) 82%, #b91c1c 18%) 0%,
+                    var(--hero-status-opaque-surface) 45%) !important;
+                border-color: rgba(239,68,68,.30) !important;
+            }
+
+            .character-sheet-theme:is([data-theme="midnight"], [data-theme="obsidian"])
+            .hero-data-status-divider {
+                background: var(--theme-border-strong, var(--theme-border)) !important;
+                opacity: .68;
+            }
+
+            .character-sheet-theme:is([data-theme="midnight"], [data-theme="obsidian"])
+            .hero-data-proficiency-label {
+                color: var(--theme-label) !important;
+            }
+
+            .character-sheet-theme:is([data-theme="midnight"], [data-theme="obsidian"])
+            .hero-data-proficiency-value {
+                color: var(--theme-text-strong) !important;
+                filter: none;
+            }
+
+
+            /* ==============================================================
                PV TEMPORÁRIOS — BLOQUEIO AZUL
             ============================================================== */
 
@@ -1824,6 +1883,168 @@
             @media (prefers-reduced-motion: reduce) {
                 .character-sheet-theme[data-theme] .hero-data-xp-ring-fill { transition: none; }
             }
+        
+            /* V66.2.293 — O retrato e os selos de nível/exaustão formam
+               um único corpo para impactos. Nenhuma transformação nos selos
+               isoladamente: o hit-frame é idêntico para todos. */
+            @keyframes sb293-hit-soft {
+                0%,100%{transform:translate3d(0,0,0)}
+                19%{transform:translate3d(-1.5px,.3px,0)}
+                40%{transform:translate3d(1px,-.3px,0)}
+                66%{transform:translate3d(-.5px,0,0)}
+            }
+            @keyframes sb293-hit-medium {
+                0%,100%{transform:translate3d(0,0,0)}
+                13%{transform:translate3d(-3px,1px,0) rotate(-.45deg)}
+                29%{transform:translate3d(2.5px,-1px,0) rotate(.32deg)}
+                49%{transform:translate3d(-1.8px,.7px,0)}
+                73%{transform:translate3d(.7px,0,0)}
+            }
+            @keyframes sb293-hit-heavy {
+                0%,100%{transform:translate3d(0,0,0) rotate(0) scale(1)}
+                9%{transform:translate3d(-7px,2px,0) rotate(-1deg) scale(.975)}
+                17%{transform:translate3d(5px,-2px,0) rotate(.75deg) scale(1.018)}
+                27%{transform:translate3d(-4px,1px,0) rotate(-.45deg)}
+                40%{transform:translate3d(3px,-.6px,0) rotate(.30deg)}
+                57%{transform:translate3d(-1.5px,0,0)}
+                77%{transform:translate3d(.5px,0,0)}
+            }
+            .hero-header-v22[data-impact-damage="true"][data-impact-strength="soft"] .hero-data-impact-rig{
+                animation:sb293-hit-soft .39s cubic-bezier(.2,.75,.2,1) both;
+            }
+            .hero-header-v22[data-impact-damage="true"][data-impact-strength="medium"] .hero-data-impact-rig{
+                animation:sb293-hit-medium .54s cubic-bezier(.21,.78,.22,1) both;
+            }
+            .hero-header-v22[data-impact-damage="true"][data-impact-strength="heavy"] .hero-data-impact-rig{
+                animation:sb293-hit-heavy .73s cubic-bezier(.18,.80,.2,1) both;
+            }
+            /* A animação antiga da foto não disputa transform com a
+               animação do grupo; a luz vermelha é a película interna. */
+            .hero-header-v22[data-impact-damage="true"] .hero-data-portrait{
+                animation:none!important;
+            }
+            @keyframes sb293-impact-red {
+                0%,100%{opacity:0}
+                9%{opacity:.80}
+                23%{opacity:.13}
+                40%{opacity:.34}
+                64%{opacity:.07}
+            }
+            .hero-header-v22[data-impact-damage="true"] .hero-data-impact--damage{
+                mix-blend-mode:normal;
+                background:radial-gradient(ellipse at 50% 44%,rgba(241,80,64,.22),rgba(208,27,28,.34) 62%,rgba(96,5,11,.59));
+                animation:sb293-impact-red .52s ease-out both!important;
+            }
+            .hero-header-v22[data-impact-damage="true"][data-impact-strength="soft"] .hero-data-impact--damage{
+                animation-duration:.40s!important;opacity:.3;
+            }
+            .hero-header-v22[data-impact-damage="true"][data-impact-strength="medium"] .hero-data-impact--damage{
+                animation-duration:.56s!important;
+            }
+            .hero-header-v22[data-impact-damage="true"][data-impact-strength="heavy"] .hero-data-impact--damage{
+                animation-duration:.76s!important;
+                background:radial-gradient(ellipse at 46% 40%,rgba(255,172,153,.40),rgba(233,33,37,.53) 50%,rgba(102,6,17,.76));
+            }
+            /* Absorção: a película azul expande, tensiona-se e se dissipa.
+               Não desenha um escudo literal. */
+            @keyframes sb293-absorption-wave{
+                0%{opacity:0;transform:scale(.94);filter:brightness(1)}
+                17%{opacity:.95;transform:scale(1.025);filter:brightness(1.38)}
+                40%{opacity:.54;transform:scale(1.008);filter:brightness(1.13)}
+                75%{opacity:.15;transform:scale(1.035);filter:brightness(1)}
+                100%{opacity:0;transform:scale(1.06)}
+            }
+            .hero-header-v22[data-impact-shield="true"] .hero-data-impact--shield{
+                background:radial-gradient(ellipse at 49% 48%,rgba(220,249,255,.33),rgba(60,181,236,.18) 46%,rgba(21,89,173,.55) 100%);
+                animation:sb293-absorption-wave .70s cubic-bezier(.2,.75,.2,1) both!important;
+            }
+            .hero-header-v22[data-impact-shield="true"][data-impact-strength="heavy"] .hero-data-impact--shield{
+                animation-duration:.91s!important;
+                background:radial-gradient(ellipse at 49% 48%,rgba(240,251,255,.46),rgba(58,180,239,.30) 42%,rgba(20,87,174,.72));
+            }
+            .hero-header-v22[data-impact-shield="true"][data-impact-damage="false"] .hero-data-impact-rig{
+                animation:sb293-hit-soft .44s ease-out both;
+            }
+            .hero-header-v22[data-impact-shield="true"][data-impact-damage="false"][data-impact-strength="heavy"] .hero-data-impact-rig{
+                animation:sb293-hit-medium .59s ease-out both;
+            }
+            /* V66.2.307 — retrato: resposta de impacto orgânica, sem cortes
+               geométricos. O rig continua movendo foto + nível + exaustão. */
+            @keyframes sb307-portrait-red-bloom {
+                0%, 100% { opacity: 0; transform: scale(.98); }
+                12% { opacity: .82; transform: scale(1.015); }
+                34% { opacity: .16; transform: scale(1.035); }
+                51% { opacity: .46; transform: scale(1.055); }
+                79% { opacity: .05; transform: scale(1.09); }
+            }
+            .hero-data-impact-damage-slash {
+                inset: -9% !important;
+                left: auto !important;
+                top: auto !important;
+                width: auto !important;
+                height: auto !important;
+                border-radius: 50%;
+                background: radial-gradient(ellipse 65% 63% at 50% 48%,
+                    transparent 35%, rgba(255, 106, 104, .12) 60%,
+                    rgba(247, 49, 57, .26) 77%, transparent 100%);
+                box-shadow: none !important;
+                transform-origin: center;
+            }
+            .hero-header-v22[data-impact-damage="true"] .hero-data-impact-damage-slash {
+                animation: sb307-portrait-red-bloom .57s ease-out both !important;
+            }
+            .hero-header-v22[data-impact-damage="true"][data-impact-strength="soft"] .hero-data-impact-damage-slash {
+                animation-duration: .40s !important;
+                opacity: .35;
+            }
+            .hero-header-v22[data-impact-damage="true"][data-impact-strength="heavy"] .hero-data-impact-damage-slash {
+                animation-duration: .82s !important;
+                background: radial-gradient(ellipse 67% 66% at 50% 48%,
+                    transparent 28%, rgba(255, 148, 139, .17) 52%,
+                    rgba(255, 45, 52, .38) 75%, transparent 100%);
+            }
+            @keyframes sb307-portrait-ripple {
+                0% { opacity: 0; transform: scale(.68); }
+                17% { opacity: .68; }
+                100% { opacity: 0; transform: scale(1.52); }
+            }
+            @keyframes sb307-portrait-ripple-delay {
+                0%, 15% { opacity: 0; transform: scale(.79); }
+                35% { opacity: .42; }
+                100% { opacity: 0; transform: scale(1.65); }
+            }
+            .hero-data-impact-shield-ring,
+            .hero-data-impact-shield-crack {
+                inset: 5% !important;
+                border: 0 !important;
+                border-radius: 50%;
+                box-shadow: none !important;
+                background: radial-gradient(ellipse 50% 52% at 50% 50%,
+                    transparent 33%, rgba(213, 246, 255, .27) 45%,
+                    rgba(97, 196, 246, .11) 59%, transparent 73%);
+                filter: blur(.8px);
+            }
+            .hero-data-impact-shield-ring {
+                animation: sb307-portrait-ripple .76s ease-out both !important;
+            }
+            .hero-data-impact-shield-crack {
+                animation: sb307-portrait-ripple-delay .89s ease-out both !important;
+            }
+            .hero-header-v22[data-impact-shield="true"][data-impact-strength="heavy"] .hero-data-impact-shield-ring {
+                animation-duration: .92s !important;
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .hero-data-impact-damage-slash,
+                .hero-data-impact-shield-ring,
+                .hero-data-impact-shield-crack { animation: none !important; }
+            }
+
+            @media(prefers-reduced-motion:reduce){
+                .hero-header-v22 .hero-data-impact-rig{animation:none!important}
+                .hero-header-v22 .hero-data-impact--damage,
+                .hero-header-v22 .hero-data-impact--shield{animation:none!important;opacity:.2}
+            }
+
         </style>
     @endpush
 @endonce
@@ -1863,6 +2084,8 @@
     <div
 
         class="
+
+            hero-data-impact-rig
 
             relative
 
@@ -2742,6 +2965,8 @@
 
                 class="
 
+                    hero-data-status-divider
+
                     h-4
 
                     w-px
@@ -2784,6 +3009,8 @@
 
                     class="
 
+                        hero-data-proficiency-label
+
                         text-[8px]
 
                         font-black
@@ -2805,6 +3032,8 @@
                 <span
 
                     class="
+
+                        hero-data-proficiency-value
 
                         font-serif
 

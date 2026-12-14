@@ -237,6 +237,12 @@ class CharacterController extends Controller
                 'max:30000',
             ],
 
+            // Talentos opcionais podem vir de espécie ou antecedente.
+            'creation_feats' => ['sometimes', 'array', 'max:16'],
+            'creation_feats.*.source' => ['required', Rule::in(['species', 'background'])],
+            'creation_feats.*.name' => ['required', 'string', 'max:120'],
+            'creation_feats.*.description' => ['nullable', 'string', 'max:30000'],
+
             'origin_feat' => [
                 'sometimes',
                 'array',

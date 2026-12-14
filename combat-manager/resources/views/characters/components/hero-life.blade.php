@@ -91,6 +91,61 @@
             }
 
 
+            /* V66.2.305 — película etérea de PV temporários.
+               O preenchimento de PV permanece legível sob um vidro mágico,
+               sem padrões diagonais e sem substituir a cor da barra. */
+            .hero-life-ethereal-glass,
+            .hero-life-ethereal-sheen {
+                inset: -1px;
+                border-radius: inherit;
+            }
+
+            .hero-life-ethereal-glass {
+                background:
+                    linear-gradient(180deg,
+                        rgba(239, 251, 255, .20) 0%,
+                        rgba(171, 226, 252, .10) 18%,
+                        rgba(118, 198, 239, .06) 56%,
+                        rgba(231, 249, 255, .16) 100%),
+                    radial-gradient(ellipse 120% 80% at 50% 0%,
+                        rgba(255, 255, 255, .18) 0%,
+                        transparent 58%);
+                box-shadow:
+                    inset 0 1px 0 rgba(246, 253, 255, .34),
+                    inset 0 -1px 0 rgba(123, 214, 255, .18),
+                    inset 0 0 18px rgba(129, 214, 255, .08);
+            }
+
+            @keyframes hero-life-ethereal-caustic-v306 {
+                0%, 100% { opacity: .16; transform: translate3d(-14%, 0, 0) scaleX(1); }
+                50% { opacity: .32; transform: translate3d(14%, 0, 0) scaleX(1.03); }
+            }
+
+            .hero-life-ethereal-sheen {
+                background:
+                    radial-gradient(ellipse 48% 165% at 34% 46%,
+                        rgba(248, 254, 255, .20) 0%,
+                        rgba(178, 233, 255, .10) 34%,
+                        rgba(135, 213, 255, .05) 52%,
+                        transparent 80%),
+                    linear-gradient(115deg,
+                        transparent 0%,
+                        rgba(255, 255, 255, .07) 34%,
+                        rgba(199, 241, 255, .11) 48%,
+                        rgba(255, 255, 255, .05) 61%,
+                        transparent 100%);
+                mix-blend-mode: screen;
+                animation: hero-life-ethereal-caustic-v306 7.6s ease-in-out infinite;
+                will-change: transform, opacity;
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                .hero-life-ethereal-sheen {
+                    animation: none !important;
+                    transform: none !important;
+                }
+            }
+
             /* PAINEL RÁPIDO */
 
             .character-sheet-theme[data-theme]
@@ -689,101 +744,73 @@
                PV TEMPORÁRIOS — ESCUDO / RACHADURA
             ============================================================== */
 
-            @keyframes hero-life-shield-ring-v5 {
+            @keyframes hero-life-shield-ripple-v6 {
                 0% {
-                    opacity:
-                        0;
-
-                    transform:
-                        scale(.72);
+                    opacity: 0;
+                    transform: scale(.84);
                 }
 
-                28% {
-                    opacity:
-                        .82;
+                18% {
+                    opacity: .78;
                 }
 
                 100% {
-                    opacity:
-                        0;
-
-                    transform:
-                        scale(1.16);
+                    opacity: 0;
+                    transform: scale(1.18);
                 }
             }
 
-            @keyframes hero-life-shield-crack-v5 {
-                0%, 100% {
-                    opacity:
-                        0;
+            @keyframes hero-life-shield-ripple-soft-v6 {
+                0% {
+                    opacity: 0;
+                    transform: scale(.94);
                 }
 
-                22% {
-                    opacity:
-                        .80;
+                24% {
+                    opacity: .44;
                 }
 
-                64% {
-                    opacity:
-                        .26;
+                100% {
+                    opacity: 0;
+                    transform: scale(1.30);
                 }
             }
 
             .hp-shield-impact {
-                overflow:
-                    hidden;
+                overflow: hidden;
+                backdrop-filter: saturate(1.05);
             }
 
             .hero-life-shield-impact__ring {
-                position:
-                    absolute;
-
-                inset:
-                    2px 18%;
-
-                border:
-                    1px solid rgba(186,230,253,.78);
-
-                border-radius:
-                    999px;
-
+                position: absolute;
+                inset: 2px 14%;
+                border-radius: 999px;
+                background:
+                    radial-gradient(ellipse 42% 80% at 50% 50%,
+                        rgba(238, 251, 255, .00) 0%,
+                        rgba(214, 244, 255, .32) 24%,
+                        rgba(122, 210, 248, .18) 38%,
+                        rgba(95, 183, 235, .08) 52%,
+                        transparent 68%);
                 box-shadow:
-                    0 0 14px rgba(56,189,248,.24),
-                    inset 0 0 12px rgba(186,230,253,.18);
-
-                animation:
-                    hero-life-shield-ring-v5
-                    .58s
-                    ease-out
-                    both;
+                    0 0 18px rgba(87, 196, 243, .14),
+                    inset 0 0 14px rgba(214, 244, 255, .12);
+                filter: blur(.2px);
+                animation: hero-life-shield-ripple-v6 .72s ease-out both;
             }
 
             .hero-life-shield-impact__crack {
-                position:
-                    absolute;
-
-                inset:
-                    0;
-
+                position: absolute;
+                inset: 1px 8%;
+                border-radius: 999px;
                 background:
-                    linear-gradient(
-                        114deg,
-                        transparent 0 47%,
-                        rgba(224,242,254,.84) 48% 49%,
-                        transparent 50% 100%
-                    ),
-                    linear-gradient(
-                        66deg,
-                        transparent 0 58%,
-                        rgba(125,211,252,.62) 59% 60%,
-                        transparent 61% 100%
-                    );
-
-                animation:
-                    hero-life-shield-crack-v5
-                    .54s
-                    ease-out
-                    both;
+                    radial-gradient(ellipse 56% 94% at 50% 50%,
+                        rgba(245, 254, 255, .00) 0%,
+                        rgba(191, 236, 255, .18) 30%,
+                        rgba(125, 211, 252, .10) 44%,
+                        transparent 70%);
+                filter: blur(1px);
+                animation: hero-life-shield-ripple-soft-v6 .84s ease-out both;
             }
 
 
@@ -839,6 +866,25 @@
                     animation:
                         none !important;
                 }
+            }
+
+        
+            /* V66.2.293 — feedback numérico leve; deslocamento apenas em
+               transform/opacity para evitar repinturas durante a rolagem. */
+            @keyframes sb293-hp-number-rise{
+                0%{opacity:0;transform:translate3d(0,5px,0) scale(.96)}
+                16%{opacity:1;transform:translate3d(0,-2px,0) scale(1)}
+                70%{opacity:1;transform:translate3d(0,-11px,0)}
+                100%{opacity:0;transform:translate3d(0,-17px,0)}
+            }
+            .hero-hp-feedback.hp-feedback-float,
+            .hero-hp-feedback.hp-heal-rise{
+                animation:sb293-hp-number-rise .92s cubic-bezier(.22,.76,.3,1) both!important;
+                will-change:transform,opacity;
+            }
+            @media(prefers-reduced-motion:reduce){
+                .hero-hp-feedback.hp-feedback-float,
+                .hero-hp-feedback.hp-heal-rise{animation:none!important;opacity:1!important;will-change:auto}
             }
 
         </style>
@@ -1027,17 +1073,15 @@
 
             <div
 
-                class="pointer-events-none absolute inset-y-0 left-0 z-[15] overflow-hidden transition-all duration-500 ease-out"
-
-                :style="`width:${tempHpPercent}%`"
+                class="pointer-events-none absolute inset-0 z-[15] overflow-hidden"
 
             >
 
-                <div class="absolute inset-0 border-y border-sky-200/50 bg-gradient-to-b from-sky-300/25 via-sky-400/20 to-sky-600/30"></div>
+                {{-- Vidro etéreo: a cor real dos PV continua visível sob a proteção. --}}
+                <div class="hero-life-ethereal-glass absolute inset-0"></div>
 
-                <div class="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/15 to-transparent"></div>
-
-                <div class="absolute inset-0 opacity-20 bg-[repeating-linear-gradient(-45deg,transparent,transparent_4px,rgba(186,230,253,.45)_4px,rgba(186,230,253,.45)_5px)]"></div>
+                {{-- Reflexo delicado, sem listras ou preenchimento azul sólido. --}}
+                <div class="hero-life-ethereal-sheen absolute inset-0"></div>
 
             </div>
 
@@ -1194,7 +1238,7 @@
 
                 border-sky-200/55
 
-                bg-[radial-gradient(circle_at_50%_50%,rgba(186,230,253,.34),transparent_68%)]
+                bg-[radial-gradient(ellipse_at_center,rgba(220,245,255,.18),rgba(125,211,252,.08)_46%,transparent_74%)]
 
             "
 
