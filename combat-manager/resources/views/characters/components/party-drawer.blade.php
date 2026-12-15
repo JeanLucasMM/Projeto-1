@@ -589,6 +589,7 @@
              * ========================================================== */
 
             .party-diary-paper {
+                overflow-anchor: none;
                 position: relative;
                 overflow: hidden;
                 border: 1px solid rgba(205, 187, 159, .72);
@@ -1369,33 +1370,22 @@
                     var(--theme-accent-strong);
             }
 
+            /* V66.2.307 — papel do Diário segue a superfície do tema.
+               O brilho branco do pseudo-elemento antigo gerava uma faixa clara
+               permanente nos temas escuros, mesmo fora do foco do título. */
             .character-sheet-theme[data-theme]
             .party-v4
             .party-v4-diary-paper {
-                border-color:
-                    var(--theme-border);
+                border-color: var(--theme-border);
+                background: var(--theme-surface-card);
+                box-shadow: 0 8px 24px rgba(0, 0, 0, .045);
+            }
 
-                background:
-                    linear-gradient(
-                        90deg,
-                        color-mix(
-                            in srgb,
-                            var(--theme-accent) 7%,
-                            transparent
-                        ) 0,
-                        color-mix(
-                            in srgb,
-                            var(--theme-accent) 7%,
-                            transparent
-                        ) 1px,
-                        transparent 1px
-                    )
-                    44px 0 / 100% 100% no-repeat,
-                    var(--theme-surface-card);
-
-                box-shadow:
-                    0 8px 24px rgba(0,0,0,.045),
-                    inset 0 1px 0 rgba(255,255,255,.40);
+            .character-sheet-theme[data-theme]
+            .party-v4
+            .party-v4-diary-paper::after {
+                content: none;
+                display: none;
             }
 
             .character-sheet-theme[data-theme]
@@ -1410,6 +1400,36 @@
             .party-v4-diary-title:hover {
                 background:
                     var(--theme-accent-softer);
+            }
+
+            /* V66.2.306 — foco do titulo acompanha o tema, inclusive os escuros. */
+            .character-sheet-theme[data-theme]
+            .party-v4
+            .party-v4-diary-title:focus,
+            .character-sheet-theme[data-theme]
+            .party-v4
+            .party-v4-diary-title:focus-visible {
+                color: var(--theme-text-strong);
+                background: color-mix(
+                    in srgb,
+                    var(--theme-accent) 10%,
+                    transparent
+                );
+                outline: none;
+                box-shadow: inset 0 -1px 0 var(--theme-accent-strong);
+            }
+
+            .character-sheet-theme[data-theme]
+            .party-v4
+            .party-v4-diary-title::placeholder {
+                color: var(--theme-text-secondary);
+                opacity: .55;
+            }
+
+            .character-sheet-theme[data-theme]
+            .party-v4
+            .party-v4-diary-title {
+                caret-color: var(--theme-text-strong);
             }
 
             .character-sheet-theme[data-theme]
@@ -1801,6 +1821,221 @@
         }
         </style>
     @endpush
+@endonce
+
+@once
+<script>
+// V66.2.303. Diário único do personagem. Rascunho em localStorage (mesma origem/navegador),
+// com revisões por página. Não substitui backup do banco de dados.
+function spellboundDiaryV301(characterId, csrf) {
+    return {
+        api: `/characters/${characterId}/diaries`, csrf,
+        diaries: [], diaryPages: [], selectedDiaryId: 0,
+        diaryPageIndex: 0, ready: false, busy: false, conflict: false,
+        localProblem: false, status: 'idle', dirty: {}, timer: null,
+        savePromise: null, requestToken: 0, initialized: false,
+        // Texto curto e estável: o status não deve alterar a altura do pergaminho.
+        get statusText() {
+            return ({idle:'', typing:'Rascunho local', saving:'Salvando',
+                saved:'Salvo', offline:'Sem conexão', error:'Falha ao salvar',
+                conflict:'Conflito'})[this.status] || '';
+        },
+        get statusHint() {
+            return ({idle:'', typing:'Alterações preservadas neste navegador; aguardando sincronização.',
+                saving:'Enviando alterações ao servidor.', saved:'Alterações confirmadas no servidor.',
+                offline:'Sem conexão. Rascunho mantido neste navegador.',
+                error:'Não foi possível enviar. Rascunho mantido neste navegador.',
+                conflict:'O servidor possui outra versão. Copie seu rascunho antes de decidir.'})[this.status] || '';
+        },
+        get storagePrefix() { return `spellbound:diary:v301:${characterId}:`; },
+        localKey(diaryId, pageId) { return this.storagePrefix + diaryId + ':' + pageId; },
+        requestHeaders() { return {'Accept':'application/json', 'Content-Type':'application/json',
+            'X-CSRF-TOKEN':this.csrf, 'X-Requested-With':'XMLHttpRequest'}; },
+        async request(url, options={}) {
+            const response = await fetch(url, {credentials:'same-origin', cache:'no-store',
+                headers:this.requestHeaders(), ...options});
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) {
+                const error = new Error(data.message || `Falha HTTP ${response.status}`);
+                error.code = response.status; error.server = data; throw error;
+            }
+            return data;
+        },
+        stash(page) {
+            if (!page || !this.selectedDiaryId) return false;
+            try {
+                localStorage.setItem(this.localKey(this.selectedDiaryId, page.id), JSON.stringify({
+                    revision: Number(page.revision), title: page.title,
+                    content: page.content, changedAt: Date.now()
+                }));
+                return true;
+            } catch (e) {
+                this.localProblem = true;
+                this.status = 'error';
+                return false;
+            }
+        },
+        restoreDrafts() {
+            let hasDirty = false;
+            for (const page of this.diaryPages) {
+                let draft = null;
+                try { draft = JSON.parse(localStorage.getItem(this.localKey(this.selectedDiaryId, page.id)) || 'null'); }
+                catch (e) { /* rascunho local inválido: mantém versão do servidor */ }
+                if (!draft) continue;
+                if (Number(draft.revision) !== Number(page.revision)) {
+                    this.conflict = true; this.status = 'conflict';
+                    // Não aplica texto em cima da versão do servidor. O usuário poderá copiá-lo.
+                    this.conflictDraft = draft;
+                    this.diaryPageIndex = this.diaryPages.indexOf(page);
+                    continue;
+                }
+                if (draft.title === page.title && draft.content === page.content) {
+                    try { localStorage.removeItem(this.localKey(this.selectedDiaryId,page.id)); } catch(e) {}
+                    continue;
+                }
+                page.title = String(draft.title ?? page.title);
+                page.content = String(draft.content ?? page.content);
+                this.dirty[page.id] = true; hasDirty = true;
+            }
+            if (hasDirty && !this.conflict) { this.status = 'typing'; this.scheduleSave(); }
+        },
+        async initialize() {
+            if (this.initialized) return;
+            this.initialized = true;
+            window.addEventListener('online', () => { if (!this.conflict) void this.saveAll(); });
+            window.addEventListener('pagehide', () => {
+                // Persistência síncrona para alterações antes de fechar a guia.
+                this.diaryPages.filter(p=>this.dirty[p.id]).forEach(p=>this.stash(p));
+            });
+            try {
+                await this.refreshList();
+                await this.chooseInitialDiary();
+                this.ready = true;
+            } catch(e) { this.status = 'error'; this.ready = true; console.error('Diário:', e); }
+        },
+        async refreshList() {
+            const data = await this.request(this.api);
+            this.diaries = Array.isArray(data.diaries) ? data.diaries : [];
+        },
+        async chooseInitialDiary() {
+            // O Diário pertence ao personagem. Campanhas não alternam seu conteúdo.
+            let primary = this.diaries.find(d => d.kind === 'personal') || this.diaries[0];
+            if (!primary) {
+                // Um personagem novo recebe automaticamente seu único Diário.
+                const created = await this.request(this.api, {
+                    method: 'POST', body: JSON.stringify({title:'Diário do Personagem', kind:'personal'})
+                });
+                await this.refreshList();
+                primary = this.diaries.find(d => Number(d.id) === Number(created.id)) || this.diaries[0];
+            }
+            if (primary) await this.openDiary(Number(primary.id));
+        },
+        async openDiary(id) {
+            if (!id) return;
+            const token = ++this.requestToken;
+            this.busy = true;
+            try {
+                const data = await this.request(`${this.api}/${id}`);
+                if (token !== this.requestToken) return;
+                this.selectedDiaryId = Number(id); this.lastOpenedDiaryId = Number(id);
+                this.diaryPages = (data.pages || []).map(page=>({
+                    ...page, id:Number(page.id), revision:Number(page.revision),
+                    title:String(page.title || ''), content:String(page.content || '')
+                }));
+                this.diaryPageIndex = 0; this.dirty = {}; this.conflict = false;
+                this.conflictDraft = null; this.status = 'idle'; this.localProblem = false;
+                this.restoreDrafts();
+            } catch(e) { this.status='error'; console.error('Abrir Diário:', e); }
+            finally { this.busy = false; }
+        },
+        edited() {
+            if (this.busy || this.conflict) return;
+            const page = this.diaryPages[this.diaryPageIndex]; if (!page) return;
+            this.dirty[page.id] = true;
+            if (this.stash(page)) { this.status = 'typing'; this.scheduleSave(); }
+        },
+        scheduleSave() {
+            if (this.timer) clearTimeout(this.timer);
+            this.timer = setTimeout(()=>{ this.timer=null; void this.saveAll(); }, 700);
+        },
+        async saveAll() {
+            if (this.savePromise) return this.savePromise;
+            if (this.conflict || !this.selectedDiaryId) return false;
+            const diaryId = Number(this.selectedDiaryId);
+            const operation = (async()=>{
+                while (true) {
+                    const page = this.diaryPages.find(p=>this.dirty[p.id]);
+                    if (!page || diaryId!==Number(this.selectedDiaryId)) break;
+                    // Snapshot isolado: se houver digitação durante o fetch, não apaga rascunho novo.
+                    const snapshot = {title:page.title,content:page.content, revision:Number(page.revision)};
+                    this.status = 'saving';
+                    try {
+                        const data = await this.request(`${this.api}/${diaryId}/pages/${page.id}`, {
+                            method:'PATCH', body:JSON.stringify({expected_revision:snapshot.revision,
+                                title:snapshot.title.trim() || 'Página sem título', content:snapshot.content})
+                        });
+                        page.revision = Number(data.revision);
+                        if (page.title===snapshot.title && page.content===snapshot.content) {
+                            delete this.dirty[page.id];
+                            try { localStorage.removeItem(this.localKey(diaryId,page.id)); } catch(e) {}
+                        } else { this.stash(page); }
+                    } catch(e) {
+                        if (e.code===409) {this.conflict=true; this.status='conflict'; this.conflictDraft={title:page.title,content:page.content};}
+                        else this.status = navigator.onLine ? 'error':'offline';
+                        console.error('Salvar Diário:',e); return false;
+                    }
+                }
+                if (diaryId===Number(this.selectedDiaryId) && !this.conflict) this.status = 'saved';
+                return true;
+            })();
+            this.savePromise = operation;
+            try { return await operation; } finally {if(this.savePromise===operation) this.savePromise=null;}
+        },
+        async addPage() {
+            if (this.busy || this.conflict || this.diaryPages.length>=50) return;
+            if (Object.keys(this.dirty).length && !await this.saveAll()) return;
+            this.busy = true;
+            try {
+                const pageKey = `page-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+                const data = await this.request(`${this.api}/${this.selectedDiaryId}/pages`,{
+                    method:'POST',body:JSON.stringify({page_key:pageKey,title:`Página ${this.diaryPages.length+1}`, content:''})});
+                this.diaryPages.push({id:Number(data.id),page_key:pageKey,title:`Página ${this.diaryPages.length+1}`,
+                    content:'', revision:Number(data.revision), character_diary_id:this.selectedDiaryId});
+                this.diaryPageIndex = this.diaryPages.length-1;
+            } catch(e) {this.status='error'; console.error('Nova página:',e);} finally {this.busy=false;}
+        },
+        async deletePage() {
+            if (this.busy || this.conflict || this.diaryPages.length<=1) return;
+            const page = this.diaryPages[this.diaryPageIndex];
+            if (!confirm(`Excluir definitivamente "${page.title}"? Esta ação não pode ser desfeita.`)) return;
+            if (Object.keys(this.dirty).length && !await this.saveAll()) return;
+            this.busy = true;
+            try {
+                await this.request(`${this.api}/${this.selectedDiaryId}/pages/${page.id}`,{
+                    method:'DELETE',body:JSON.stringify({expected_revision:Number(page.revision)})});
+                try {localStorage.removeItem(this.localKey(this.selectedDiaryId,page.id));}catch(e){}
+                this.diaryPages.splice(this.diaryPageIndex,1);
+                this.diaryPageIndex = Math.min(this.diaryPageIndex,this.diaryPages.length-1);
+            } catch(e) {this.status=e.code===409?'conflict':'error';this.conflict=e.code===409;}
+            finally {this.busy=false;}
+        },
+        copyDraft() {
+            const selected = this.diaryPages[this.diaryPageIndex];
+            const draft = this.conflictDraft || selected;
+            const text = `${draft?.title || 'Página'}\n\n${draft?.content || ''}`;
+            if(navigator.clipboard?.writeText) navigator.clipboard.writeText(text).catch(()=>prompt('Copie seu rascunho:',text));
+            else prompt('Copie seu rascunho:',text);
+        },
+        async reloadFromServer() {
+            if (!this.conflict || !confirm('Recarregar a versão do servidor? Copie seu texto primeiro.')) return;
+            // Descarte apenas após confirmação explícita; as demais páginas não são apagadas.
+            const page=this.diaryPages[this.diaryPageIndex];
+            if(page) { try {localStorage.removeItem(this.localKey(this.selectedDiaryId,page.id));}catch(e){} }
+            this.conflict=false; this.conflictDraft=null; await this.openDiary(this.selectedDiaryId);
+        }
+    };
+}
+</script>
 @endonce
 
 <div
@@ -2848,120 +3083,48 @@
                     x-text="actionError ?? actionMessage"
                 ></div>
 
-                <section class="party-v4-diary-section pt-4">
-                    {{-- ============================================================
-                         DIÁRIO — CABEÇALHO + PAGINAÇÃO NA MESMA LINHA
-                    ============================================================= --}}
-
+                {{-- V66.2.303 — Diário único: páginas importadas integradas à ficha, separado das cutucadas. --}}
+                <section class="party-v4-diary-section pt-4" x-data="spellboundDiaryV301(@js($character->id), @js(csrf_token()))" x-init="initialize()">
                     <div class="party-diary-toolbar">
-                        <h2 class="party-diary-heading">
-                            Diário de
-                            <span class="party-diary-heading__name">{{ $character->name }}</span>
-                        </h2>
-
-                        <div class="party-diary-pages" aria-label="Páginas do diário">
-                            <template x-for="(page, index) in pages" :key="page.id">
-                                <button
-                                    type="button"
-                                    x-on:click="diaryPageIndex = index"
+                        <h2 class="party-diary-heading">Diário de <span class="party-diary-heading__name">{{ $character->name }}</span></h2>
+                        <div class="party-diary-pages" aria-label="Páginas do diário" x-show="ready && selectedDiaryId">
+                            <template x-for="(page, index) in diaryPages" :key="page.id">
+                                <button type="button" class="party-diary-page-button"
+                                    :class="{'is-active': diaryPageIndex === index}"
                                     :title="page.title || `Página ${index + 1}`"
-                                    class="party-diary-page-button"
-                                    :class="{
-                                        'is-active': diaryPageIndex === index,
-                                    }"
-                                    x-text="String(index + 1).padStart(2, '0')"
-                                ></button>
+                                    x-on:click="diaryPageIndex = index"
+                                    x-text="String(index + 1).padStart(2, '0')"></button>
                             </template>
-
-                            <button
-                                type="button"
-                                x-on:click="addDiaryPage()"
-                                class="party-diary-add-button"
-                                title="Adicionar folha"
-                            >
-                                +
-                            </button>
-
-                            <button
-                                x-show="pages.length > 1"
-                                x-cloak
-                                type="button"
-                                x-on:click="deleteDiaryPage()"
-                                class="party-diary-delete-button"
-                                title="Excluir folha atual"
-                            >
-                                <svg
-                                    class="h-3.5 w-3.5"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="1.7"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                >
-                                    <path d="M4 7h16" />
-                                    <path d="M9 7V4h6v3" />
-                                    <path d="M8 11v6" />
-                                    <path d="M12 11v6" />
-                                    <path d="M16 11v6" />
-                                    <path d="M6 7l1 13h10l1-13" />
-                                </svg>
-                            </button>
+                            <button type="button" class="party-diary-add-button" x-on:click="addPage()" :disabled="busy || conflict || diaryPages.length >= 50" title="Adicionar folha">+</button>
+                            <button x-show="diaryPages.length > 1" type="button" class="party-diary-delete-button" x-on:click="deletePage()" :disabled="busy || conflict" title="Excluir folha atual">✕</button>
                         </div>
                     </div>
-
-                    {{-- FOLHA --}}
-                    <div
-                        x-show="pages[diaryPageIndex]"
-                        x-cloak
-                        class="party-diary-paper party-v4-diary-paper mt-3"
-                    >
+                    <p x-show="!ready" class="mt-4 text-[11px]" style="color:var(--theme-text-secondary)">Carregando diários do personagem...</p>
+                    <p x-show="ready && !selectedDiaryId" class="mt-4 text-[11px]" style="color:var(--theme-text-secondary)">Não foi possível carregar o Diário do personagem. Verifique sua conexão e tente novamente.</p>
+                    <div x-show="ready && selectedDiaryId && diaryPages[diaryPageIndex]" x-cloak class="party-diary-paper party-v4-diary-paper mt-3">
                         <div class="relative z-10 px-5 pb-5 pt-4 sm:px-7 sm:pb-6 sm:pt-5">
-                            {{-- O PRÓPRIO TÍTULO É EDITÁVEL --}}
-                            <input
-                                type="text"
-                                x-model="pages[diaryPageIndex].title"
-                                x-on:input="queueDiarySave()"
-                                maxlength="120"
-                                placeholder="Página sem título"
-                                title="Clique para editar"
-                                class="party-diary-title party-v4-diary-title block w-full rounded-md border-0 bg-transparent px-2 py-1 font-serif text-[20px] font-black leading-tight placeholder:opacity-40 focus:ring-0"
-                            >
-
-                            <textarea
-                                x-model="pages[diaryPageIndex].content"
-                                x-on:input="queueDiarySave()"
-                                rows="13"
-                                maxlength="20000"
-                                placeholder="Escreva..."
-                                class="party-diary-writing party-v4-diary-writing mt-2 min-h-[360px] w-full resize-y border-0 bg-transparent py-2 pl-7 pr-2 font-serif text-[15px] leading-[35px] placeholder:opacity-40 focus:ring-0"
-                            ></textarea>
-
-                            <div
-                                x-show="diaryState !== 'idle'"
-                                x-cloak
-                                aria-live="polite"
-                                class="mt-2 flex items-center justify-end gap-2 text-[10px]"
-                                style="color: var(--theme-text-secondary)"
-                            >
-                                <span
-                                    x-text="({
-                                        typing: 'Alterações pendentes...',
-                                        saving: 'Salvando...',
-                                        saved: 'Salvo',
-                                        error: 'Não foi possível salvar.'
-                                    })[diaryState] ?? ''"
-                                ></span>
-                                <button
-                                    x-show="diaryState === 'error'"
-                                    x-cloak
-                                    type="button"
-                                    x-on:click="saveDiary()"
-                                    class="font-bold underline underline-offset-2"
-                                    style="color: var(--theme-accent-strong)"
-                                >
-                                    Tentar novamente
-                                </button>
+                            <input type="text" x-model="diaryPages[diaryPageIndex].title" x-on:input="edited()"
+                                maxlength="120" placeholder="Página sem título" title="Clique para editar"
+                                class="party-diary-title party-v4-diary-title block w-full rounded-md border-0 bg-transparent px-2 py-1 font-serif text-[20px] font-black leading-tight placeholder:opacity-40 focus:ring-0">
+                            <textarea x-model="diaryPages[diaryPageIndex].content" x-on:input="edited()" rows="13" maxlength="20000"
+                                placeholder="Escreva..." class="party-diary-writing party-v4-diary-writing mt-2 min-h-[360px] w-full resize-y border-0 bg-transparent py-2 pl-7 pr-2 font-serif text-[15px] leading-[35px] placeholder:opacity-40 focus:ring-0"></textarea>
+                            {{-- Área de status com altura constante: não desloca o editor durante o autosave. --}}
+                            <div aria-live="polite" aria-atomic="true"
+                                class="mt-2 flex h-6 min-h-6 items-center justify-end gap-2 overflow-hidden text-[10px]"
+                                style="color:var(--theme-text-secondary)">
+                                <span class="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap opacity-65"
+                                    :title="statusHint" aria-label="Estado do salvamento">
+                                    <span class="inline-block h-[5px] w-[5px] shrink-0 rounded-full"
+                                        :style="(status === 'error' || status === 'offline' || status === 'conflict')
+                                            ? 'background:#dc6a57' : (status === 'saving' || status === 'typing')
+                                            ? 'background:var(--theme-accent-strong)' : 'background:var(--theme-text-secondary)'"
+                                        aria-hidden="true"></span>
+                                    <span x-text="statusText"></span>
+                                </span>
+                                <button x-show="status === 'error' || status === 'offline'" x-cloak type="button" x-on:click="saveAll()" class="shrink-0 font-bold underline underline-offset-2">Tentar novamente</button>
+                                <button x-show="conflict" x-cloak type="button" x-on:click="copyDraft()" class="shrink-0 font-bold underline underline-offset-2">Copiar meu texto</button>
+                                <button x-show="conflict" x-cloak type="button" x-on:click="reloadFromServer()" class="shrink-0 font-bold underline underline-offset-2">Recarregar</button>
+                                <button x-show="localProblem" x-cloak type="button" x-on:click="copyDraft()" class="shrink-0 font-bold underline underline-offset-2">Copiar texto</button>
                             </div>
                         </div>
                     </div>

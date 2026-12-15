@@ -135,55 +135,48 @@
 
         /*
         |--------------------------------------------------------------------------
-        | DIÁRIO — tenta usar uma fonte real quando existir, senão mostra vazio
+        | DIÁRIO DO PERSONAGEM — páginas reais do Diário consolidado
         |--------------------------------------------------------------------------
+        | O título em character_diaries identifica o livro, não o conteúdo.
+        | A prévia deve mostrar as páginas em character_diary_pages.
+        | Consulta em lote, sem N+1 nem alterações nos registros.
         */
         $diaryEntriesByCharacter = collect();
 
-        if ($characterIds->isNotEmpty()) {
-            $diarySources = [
-                ['table' => 'character_diary_entries', 'title' => ['title', 'name'], 'body' => ['content', 'body', 'entry', 'text', 'notes']],
-                ['table' => 'character_diaries', 'title' => ['title', 'name'], 'body' => ['content', 'body', 'entry', 'text', 'notes']],
-                ['table' => 'character_journal_entries', 'title' => ['title', 'name'], 'body' => ['content', 'body', 'entry', 'text', 'notes']],
-                ['table' => 'character_journals', 'title' => ['title', 'name'], 'body' => ['content', 'body', 'entry', 'text', 'notes']],
-            ];
+        if (
+            $characterIds->isNotEmpty()
+            && \Illuminate\Support\Facades\Schema::hasTable('character_diaries')
+            && \Illuminate\Support\Facades\Schema::hasTable('character_diary_pages')
+        ) {
+            // Um livro por personagem. O consolidado pessoal tem precedência;
+            // em instalações ainda não consolidadas, usa o primeiro existente.
+            $diaryIds = \Illuminate\Support\Facades\DB::table('character_diaries')
+                ->whereIn('character_id', $characterIds)
+                ->orderByRaw("CASE WHEN kind = 'personal' THEN 0 ELSE 1 END")
+                ->orderBy('id')
+                ->get(['id', 'character_id'])
+                ->unique('character_id')
+                ->pluck('id')
+                ->values();
 
-            foreach ($diarySources as $source) {
-                if (!\Illuminate\Support\Facades\Schema::hasTable($source['table']) || !\Illuminate\Support\Facades\Schema::hasColumn($source['table'], 'character_id')) {
-                    continue;
-                }
-
-                $titleColumn = collect($source['title'])->first(fn ($column) => \Illuminate\Support\Facades\Schema::hasColumn($source['table'], $column));
-                $bodyColumn = collect($source['body'])->first(fn ($column) => \Illuminate\Support\Facades\Schema::hasColumn($source['table'], $column));
-                $updatedColumn = collect(['updated_at', 'created_at'])->first(fn ($column) => \Illuminate\Support\Facades\Schema::hasColumn($source['table'], $column));
-
-                if (!$titleColumn && !$bodyColumn) {
-                    continue;
-                }
-
-                $selectColumns = ['character_id'];
-                $selectColumns[] = $titleColumn
-                    ? \Illuminate\Support\Facades\DB::raw($titleColumn . ' as diary_title')
-                    : \Illuminate\Support\Facades\DB::raw('NULL as diary_title');
-                $selectColumns[] = $bodyColumn
-                    ? \Illuminate\Support\Facades\DB::raw($bodyColumn . ' as diary_body')
-                    : \Illuminate\Support\Facades\DB::raw('NULL as diary_body');
-                $selectColumns[] = $updatedColumn
-                    ? \Illuminate\Support\Facades\DB::raw($updatedColumn . ' as diary_updated_at')
-                    : \Illuminate\Support\Facades\DB::raw('NULL as diary_updated_at');
-
-                $diaryRows = \Illuminate\Support\Facades\DB::table($source['table'])
-                    ->whereIn('character_id', $characterIds)
-                    ->when($updatedColumn, fn ($query) => $query->orderByDesc($updatedColumn))
-                    ->select($selectColumns)
+            if ($diaryIds->isNotEmpty()) {
+                $diaryEntriesByCharacter = \Illuminate\Support\Facades\DB::table('character_diary_pages as page')
+                    ->join('character_diaries as diary', 'diary.id', '=', 'page.character_diary_id')
+                    ->whereIn('page.character_diary_id', $diaryIds)
+                    ->whereIn('diary.character_id', $characterIds)
+                    ->whereNotNull('page.content')
+                    ->whereRaw("TRIM(page.content) <> ''")
+                    ->select([
+                        'diary.character_id',
+                        'page.title as diary_title',
+                        'page.content as diary_body',
+                        'page.updated_at as diary_updated_at',
+                    ])
+                    ->orderByDesc('page.updated_at')
+                    ->orderByDesc('page.id')
                     ->get()
                     ->groupBy('character_id')
                     ->map(fn ($entries) => $entries->take(4)->values());
-
-                if ($diaryRows->isNotEmpty()) {
-                    $diaryEntriesByCharacter = $diaryRows;
-                    break;
-                }
             }
         }
 
@@ -869,23 +862,50 @@
         }
         .character-roster-slot-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:4px 0;color:#815c41}
         .character-roster-slot-row strong{font:800 11px/1 Georgia,serif;color:#64261d}
+        /* V66.2.309 — fólio compacto, mesma linguagem do Diário da ficha:
+           superfície de papel, pauta horizontal, título serifado e margem vertical. */
         .character-roster-diary-list{
-            display:flex;flex-direction:column;gap:9px;max-height:160px;overflow-y:auto;padding:0 4px 5px 0;scrollbar-width:thin;scrollbar-color:#c6a587 transparent
+            display:flex;flex-direction:column;gap:17px;min-height:0;flex:1;
+            height:100%;max-height:none;overflow-y:auto;padding:4px 8px 6px 1px;
+            scrollbar-width:thin;scrollbar-color:#c6a587 transparent;
+            overscroll-behavior:contain
         }
         .character-roster-diary-list::-webkit-scrollbar{width:5px}
         .character-roster-diary-list::-webkit-scrollbar-thumb{background:#c6a587;border-radius:10px}
         .character-roster-diary-entry{
-            display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid rgba(168,124,90,.18);border-radius:12px;
-            background:linear-gradient(145deg,rgba(255,252,246,.96),rgba(245,232,214,.82));box-shadow:inset 0 1px 0 rgba(255,255,255,.75)
+            display:flex;position:relative;flex:none;min-height:100%;height:100%;
+            padding:15px 21px 14px 29px;overflow:hidden;
+            border:1px solid rgba(162,116,81,.25);border-radius:12px;
+            background:
+                linear-gradient(to right,transparent 0,transparent 23px,rgba(155,96,71,.12) 23px,rgba(155,96,71,.12) 24px,transparent 24px),
+                var(--theme-surface-card,#fffaf3);
+            box-shadow:inset 0 1px rgba(255,255,255,.44),0 4px 12px rgba(91,59,37,.035)
         }
-        .character-roster-diary-mark{flex:none;margin-top:2px;color:#a87a4d;font-size:13px;line-height:1}
-        .character-roster-diary-copy{min-width:0;flex:1}
-        .character-roster-diary-copy header{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-        .character-roster-diary-copy strong{font:750 12px/1.2 Georgia,serif;color:#673126}
-        .character-roster-diary-copy span{font:750 8px/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#a17b60;white-space:nowrap}
-        .character-roster-diary-copy p{margin-top:6px;color:#7c5d48;font-size:10px;line-height:1.45}
+        .character-roster-diary-copy{position:relative;display:flex;flex-direction:column;min-width:0;flex:1;min-height:100%}
+        .character-roster-diary-copy header{
+            display:flex;align-items:baseline;justify-content:space-between;
+            gap:12px;min-width:0;margin:0 0 12px
+        }
+        .character-roster-diary-copy strong{
+            display:block;min-width:0;overflow-wrap:anywhere;
+            color:var(--theme-text-strong,#673126);
+            font:750 18px/1.22 Georgia,'Times New Roman',serif
+        }
+        .character-roster-diary-copy span{
+            flex:none;color:var(--theme-text-secondary,#a17b60);
+            font:700 9px/1.2 system-ui,sans-serif;white-space:nowrap
+        }
+        .character-roster-diary-copy p{
+            margin:0;flex:1;min-height:0;max-height:none;overflow:hidden;
+            color:var(--theme-text-primary,#654638);
+            font:500 12px/28px Georgia,'Times New Roman',serif;
+            line-height:28px;white-space:pre-line;overflow-wrap:anywhere;
+            background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 27px,var(--theme-divider,rgba(156,115,87,.18)) 27px,var(--theme-divider,rgba(156,115,87,.18)) 28px);
+            background-position:0 2px;background-size:100% 28px
+        }
         .character-roster-diary-empty{
-            display:flex;flex-direction:column;justify-content:center;gap:7px;min-height:160px;padding:0 10px;text-align:center;color:#866751
+            display:flex;flex-direction:column;justify-content:center;gap:7px;
+            min-height:160px;padding:0 10px;text-align:center;color:#866751
         }
         .character-roster-diary-empty strong{font:750 14px/1.2 Georgia,serif;color:#673126}
         .character-roster-diary-empty p{font-size:10px;line-height:1.55}
@@ -1083,7 +1103,7 @@
         .character-roster-panel-shell.is-detail .character-roster-panel,
         .character-roster-panel-shell.is-detail .character-roster-catalog{display:flex;flex-direction:column;flex:1;min-height:0}
         .character-roster-panel-shell.is-detail .character-roster-catalog-list{flex:1;min-height:0;max-height:none;padding-bottom:4px}
-        .character-roster-panel-shell.is-detail .character-roster-diary-list{flex:1;min-height:0;max-height:none;padding-bottom:4px}
+        .character-roster-panel-shell.is-detail .character-roster-diary-list{flex:1;min-height:0;max-height:none;height:100%;padding-bottom:4px}
         .character-roster-panel-shell.is-detail .character-roster-diary-empty{flex:1;min-height:0}
         .character-roster-campaign{margin-top:2px}
         .character-roster-combat{margin-top:12px}
@@ -6154,7 +6174,7 @@
 
                                         <section class="character-roster-panel character-roster-catalog" x-show="rosterPanel === 'diary'" x-cloak>
                                             <div class="character-roster-catalog-header">
-                                                <div class="character-roster-catalog-title"><strong>Diário</strong><span>{{ $diaryEntries->count() > 0 ? $diaryEntries->count() . ' entradas recentes' : 'Páginas recentes' }}</span></div>
+                                                <div class="character-roster-catalog-title"><strong>Diário</strong><span>{{ $diaryEntries->count() > 0 ? $diaryEntries->count() . ' páginas recentes' : 'Páginas recentes' }}</span></div>
                                             </div>
                                             @if ($diaryEntries->isNotEmpty())
                                                 <div class="character-roster-diary-list" aria-label="Diário de {{ $character->name }}">
@@ -6162,13 +6182,12 @@
                                                         @php
                                                             $diaryTitle = trim((string) ($diaryEntry->diary_title ?? ''));
                                                             $diaryBody = trim(strip_tags((string) ($diaryEntry->diary_body ?? '')));
-                                                            $diaryPreview = \Illuminate\Support\Str::limit($diaryBody !== '' ? $diaryBody : 'Sem conteúdo disponível.', 180);
+                                                            $diaryPreview = \Illuminate\Support\Str::limit($diaryBody !== '' ? $diaryBody : 'Página sem conteúdo.', 350);
                                                             $diaryStamp = !empty($diaryEntry->diary_updated_at)
                                                                 ? \Illuminate\Support\Carbon::parse($diaryEntry->diary_updated_at)->format('d/m/Y')
                                                                 : null;
                                                         @endphp
                                                         <article class="character-roster-diary-entry">
-                                                            <div class="character-roster-diary-mark" aria-hidden="true">✦</div>
                                                             <div class="character-roster-diary-copy">
                                                                 <header>
                                                                     <strong>{{ $diaryTitle !== '' ? $diaryTitle : 'Entrada do diário' }}</strong>

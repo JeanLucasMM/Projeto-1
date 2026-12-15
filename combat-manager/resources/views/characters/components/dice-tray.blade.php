@@ -511,6 +511,21 @@
             .sb-free-staged-die .sb-free-crit-motes i:nth-child(6){--mx:6%;--my:67%;--dx:-5px;--dy:-30px;--delay:-1.3s}
             @keyframes sb-free-crit-mote {0%{opacity:0;transform:translate3d(0,4px,0) scale(.6)}22%{opacity:.92}100%{opacity:0;transform:translate3d(var(--dx),var(--dy),0) scale(.5)}}
             @media(prefers-reduced-motion:reduce){.sb-free-staged-die .sb-free-crit-motes i,.sb-free-staged-die:is(.is-natural-20,.is-natural-1)::before{animation:none!important;opacity:0!important}}
+            /* A peça de iniciativa já existe na mesa; não reproduzir a animação
+               de entrada em cada handoff. O palco continua usando a física original. */
+            .sb-free-staged-field .sb-free-staged-die.is-initiative {animation:none!important;transition:none!important}
+            .sb-free-staged-field .sb-free-staged-die.is-initiative.is-launching {opacity:0!important;pointer-events:none!important}
+            .sb-free-staged-field .sb-free-staged-die.is-initiative .sb-poly-die {transition:none!important}
+            /* V66.2.338 — não mostrar o palco antes de seu primeiro quadro físico.
+               A troca de camadas é feita no instante em que o WAAPI fica pronto. */
+            body:has(.sb-free-staged-field .is-initiative.is-handoff-pending) .attack-v139-scene.is-free-manual .attack-v139-die {visibility:hidden!important}
+            .sb-free-staged-field .is-initiative.is-dragging .sb-poly-die {will-change:transform}
+            body:has(.sb-free-staged-field[data-initiative-active="true"]) .attack-v139-scene.is-free-manual .attack-v139-hud {display:none!important}
+            /* Mesa reservada acima da convocação, inclusive do backdrop.
+               Não altera a ordem das camadas fora de uma iniciativa. */
+            .sb-free-staged-field[data-initiative-active="true"]{z-index:1002!important;position:fixed!important;inset:0!important}
+            body:has(.sb-free-staged-field[data-initiative-active="true"]) .attack-v139-scene.is-free-manual{z-index:1001!important}
+
         </style>
     @endpush
     <script>
@@ -539,6 +554,9 @@
                 handoffToken:null,
                 handoffIds:[],
                 handoffTimer:null,
+                initiativeRequestId:null,
+                initiativeDieId:null,
+                initiativeDiceLocked:false,
                 error:'',
                 init(){
                     // A navegação da esquerda é o acesso; a janela mantém posição própria.
@@ -552,9 +570,94 @@
                         }
                     }catch(_error){}
                     this.helpOpen=false;
+                    // Ponte direta entre os dois componentes Alpine. A mesa é
+                    // a única dona da peça; os eventos antigos ficam como fallback.
+                    const owner=this;
+                    window.SpellboundInitiativeTray={
+                        owner,
+                        open:detail=>owner.openInitiativeDie(detail),
+                        close:detail=>owner.closeInitiativeDie(detail),
+                        lock:detail=>owner.lockInitiativeDie(detail),
+                        throw:detail=>owner.throwInitiativeDie(detail),
+                    };
                     this.$nextTick(()=>this.emitTrayState());
                 },
+                // V66.2.335 — chamada de iniciativa usa a mesa física normal.
+                // Outros dados são estacionados visualmente, não apagados.
+                emitInitiativeDiceState(requestId,state,extra={}) {
+                    if (requestId == null || this.initiativeRequestId !== requestId) return;
+                    window.dispatchEvent(new CustomEvent('spellbound:initiative-dice-state', {
+                        detail:{requestId,state,...extra},
+                    }));
+                },
+                openInitiativeDie(detail={}) {
+                    detail.handled=true;
+                    const id=String(detail.requestId??'');
+                    if (!id) return;
+                    if (this.initiativeRequestId===id && this.initiativeDieId!==null && this.freeDice.some(die=>die.id===this.initiativeDieId && die.initiativeRequestId===id)) {
+                        detail.accepted=true;
+                        return; // Polling nunca reposiciona nem recria o dado existente.
+                    }
+                    if (this.busy) return;
+                    if (!Number.isFinite(detail.x) || !Number.isFinite(detail.y)) return;
+                    if (this.initiativeRequestId!==null) this.closeInitiativeDie({requestId:this.initiativeRequestId});
+                    this.cancelFreeDieDrag();
+                    this.trayPull=null;
+                    this.closeTray();
+                    this.initiativeRequestId=id;
+                    this.initiativeDiceLocked=false;
+                    const die=this.addFreeDie(20,{x:detail.x,y:detail.y,selected:true,justLanded:true,initiativeRequestId:id});
+                    if (!die) {this.initiativeRequestId=null;return;}
+                    if (Number.isInteger(detail.face) && detail.face>=1 && detail.face<=20) die.face=detail.face;
+                    this.initiativeDieId=die.id;
+                    detail.accepted=true;
+                },
+                closeInitiativeDie(detail={}) {
+                    const id=String(detail.requestId??'');
+                    if (!id || this.initiativeRequestId!==id) return;
+                    if (this.freeDieDrag?.id===this.initiativeDieId) this.cancelFreeDieDrag();
+                    const frame=this.placingFrames[this.initiativeDieId];
+                    if (frame!=null) window.cancelAnimationFrame(frame);
+                    delete this.placingFrames[this.initiativeDieId];
+                    this.freeDice=this.freeDice.filter(die=>die.initiativeRequestId!==id);
+                    this.initiativeRequestId=null;
+                    this.initiativeDieId=null;
+                    this.initiativeDiceLocked=false;
+                    this.error='';
+                },
+                lockInitiativeDie(detail={}) {
+                    if(this.initiativeRequestId!==String(detail.requestId??''))return;
+                    this.initiativeDiceLocked=!!detail.locked;
+                    if(this.initiativeDiceLocked && this.freeDieDrag?.id===this.initiativeDieId)this.cancelFreeDieDrag();
+                },
+                throwInitiativeDie(detail={}) {
+                    if (this.initiativeRequestId!==String(detail.requestId??'') || this.busy || this.initiativeDiceLocked) return;
+                    const die=this.freeDice.find(item=>item.id===this.initiativeDieId);
+                    if (die) void this.throwFreeDie(die);
+                },
+                isFreeDieInContext(die) {
+                    return this.initiativeRequestId===null ? !die.initiativeRequestId
+                        : die.initiativeRequestId===this.initiativeRequestId;
+                },
+                // O estágio real da ficha (Ataques) fornece landings quando
+                // fromTray=true. Para o D20 único, confirme o centro renderizado
+                // no próprio proprietário do estágio, antes de ocultá-lo.
+                initiativeLanding(fx,sequence,finish) {
+                    const owner=fx?.owner;
+                    if (owner && sequence!==undefined && owner.rollSequenceId===sequence && owner.rollMode==='free') {
+                        const nodes=owner.rollPhysicsElements?.();
+                        const node=nodes?.find?.(el=>Number(el.dataset.motionIndex)===0);
+                        const rect=node?.getBoundingClientRect();
+                        if (rect && rect.width>0 && rect.height>0 && Number.isFinite(rect.left) && Number.isFinite(rect.top)) {
+                            return {x:rect.left+rect.width/2,y:rect.top+rect.height/2};
+                        }
+                    }
+                    const p=finish?.landings?.[0]?.pieces?.[0];
+                    if (p && Number.isFinite(p.x) && Number.isFinite(p.y)) return {x:p.x,y:p.y};
+                    return null;
+                },
                 toggleTray(){
+                    if(this.initiativeRequestId!==null)return;
                     if(this.expanded){this.closeTray();return;}
                     this.expanded=true;
                     this.helpOpen=false;
@@ -602,6 +705,7 @@
                     try{localStorage.setItem('sb-sheet-dice-window-v167',JSON.stringify(this.panelPosition));}catch(_error){}
                 },
                 destroy(){
+                    if(window.SpellboundInitiativeTray?.owner===this) window.SpellboundInitiativeTray=null;
                     this.endTrayPanelDrag();
                     this.stopDragPhysics();
                     Object.values(this.placingFrames).forEach(id=>window.cancelAnimationFrame(id));
@@ -610,21 +714,23 @@
                     this.returnHover=false;
                     if(this.handoffTimer!==null) window.clearTimeout(this.handoffTimer);
                 },
-                selectedFreeDice(){return this.freeDice.filter(die=>die.selected&&!die.launching&&!die.storing);},
+                selectedFreeDice(){return this.freeDice.filter(die=>this.isFreeDieInContext(die)&&die.selected&&!die.launching&&!die.storing);},
                 selectedFreeDiceCount(){return this.selectedFreeDice().length;},
                 // d100 ocupa duas peças físicas, mesmo sendo uma única rolagem.
                 physicalFreeDiceCount(){return this.freeDice.reduce((n,die)=>n+(die.sides===100?2:1),0);},
-                canAddFreeDie(sides){return !this.busy && this.physicalFreeDiceCount()+(Number(sides)===100?2:1)<=this.freeDiceLimit;},
+                canAddFreeDie(sides){return this.initiativeRequestId===null && !this.busy && this.physicalFreeDiceCount()+(Number(sides)===100?2:1)<=this.freeDiceLimit;},
                 allFreeDiceSelected(){return this.freeDice.length>0&&this.selectedFreeDiceCount()===this.freeDice.length;},
                 toggleAllFreeDice(){
-                    if(this.busy||!this.freeDice.length)return;
+                    if(this.busy||this.initiativeRequestId!==null||!this.freeDice.length)return;
                     const select=!this.allFreeDiceSelected();
                     this.freeDice.forEach(die=>{die.selected=select;});
                 },
                 addFreeDie(sides, options={}){
                     const value=Number(sides);
                     if(![4,6,8,10,12,20,100].includes(value)||this.busy)return null;
-                    if(!this.canAddFreeDie(value)){this.error='Limite de 20 dados físicos preparados.';return null;}
+                    const initiativeId=options.initiativeRequestId??null;
+                    const reserved=initiativeId!==null && initiativeId===this.initiativeRequestId && value===20;
+                    if(!reserved && !this.canAddFreeDie(value)){this.error='Limite de 20 dados físicos preparados.';return null;}
                     const n=this.freeDice.length;
                     const angle=n*2.39996323+Math.random()*.5;
                     const radius=28+Math.sqrt(n)*37;
@@ -634,12 +740,12 @@
                     const fallbackY=Math.max(50,Math.min(h-110,h*.38+Math.sin(angle)*radius));
                     const x=Math.max(margin,Math.min(w-margin,Number(options?.x)||fallbackX));
                     const y=Math.max(50,Math.min(h-110,Number(options?.y)||fallbackY));
-                    const die={id:++this.freeDiceCounter,sides:value,x,y,selected:options?.selected!==false,launching:false,heldForHandoff:false,
+                    const die={id:++this.freeDiceCounter,sides:value,x,y,initiativeRequestId:reserved?initiativeId:null,selected:options?.selected!==false,launching:false,heldForHandoff:false,
                         tilt:0,angularVelocity:0,vx:0,vy:0,impact:0,
                         face:null,restAngle:0,landedParts:null,justLanded:!!options?.justLanded,storing:false};
                     this.freeDice.push(die);
                     this.error='';
-                    return die;
+                    return this.freeDice.find(item=>item.id===die.id);
                 },
                 // Um clique no estojo não derruba o dado. A peça só é criada
                 // depois de um arraste deliberado, preservando a bandeja cheia.
@@ -673,18 +779,20 @@
                     if(this.trayPull?.pointerId===event.pointerId)this.trayPull=null;
                 },
                 toggleFreeDieSelection(die, additive=false){
-                    if(!die||this.busy||this.freeDieDrag)return;
+                    if(!die||this.busy||this.freeDieDrag||!this.isFreeDieInContext(die))return;
+                    if(die.initiativeRequestId){die.selected=true;return;}
                     if(additive){ die.selected=!die.selected; return; }
                     // Clique comum escolhe este dado; Shift + clique compõe o grupo.
                     const exclusive=this.selectedFreeDiceCount()===1 && die.selected;
                     this.freeDice.forEach(item=>{item.selected=item.id===die.id ? !exclusive : false;});
                 },
                 removeFreeDie(id){
+                    if(this.freeDice.some(die=>die.id===id&&die.initiativeRequestId))return;
                     if(this.freeDieDrag?.id===id)this.cancelFreeDieDrag();
                     this.freeDice=this.freeDice.filter(die=>die.id!==id);
                 },
                 clearFreeDice(){
-                    if(this.busy)return;
+                    if(this.busy||this.initiativeRequestId!==null)return;
                     this.cancelFreeDieDrag();
                     this.freeDice=[];
                     this.error='';
@@ -692,7 +800,7 @@
                 // Recolhimento visual único: um dado por vez, sem cancelar o gesto de arraste.
                 storeFreeDice(dice) {
                     const ids=new Set((dice||[]).map(item=>item.id));
-                    const selected=this.freeDice.filter(item=>ids.has(item.id)&&!item.storing&&!item.launching);
+                    const selected=this.freeDice.filter(item=>ids.has(item.id)&&!item.initiativeRequestId&&!item.storing&&!item.launching);
                     if(!selected.length)return;
                     selected.forEach(item=>{
                         if(this.placingFrames[item.id]){
@@ -758,6 +866,7 @@
                         minY,maxY:Math.max(minY,window.innerHeight-spreadY-rY-22)};
                 },
                 dieDragNearDock(x,y) {
+                    if(this.initiativeRequestId!==null)return false;
                     const launcher=document.querySelector('[data-sb-tool="dice"]');
                     const panel=this.expanded ? this.$refs?.freeDicePanel : null;
                     const well=this.expanded ? this.$refs?.freeDiceWell : null;
@@ -835,10 +944,10 @@
                     this.dragFrame=window.requestAnimationFrame(t=>this.dragPhysicsFrame(t));
                 },
                 beginFreeDieDrag(die,event){
-                    if(!die||die.storing||this.busy||(event.pointerType==='mouse'&&event.button!==0))return;
+                    if(!die||die.storing||die.launching||this.busy||(die.initiativeRequestId&&this.initiativeDiceLocked)||!this.isFreeDieInContext(die)||(event.pointerType==='mouse'&&event.button!==0))return;
                     if(this.freeDieDrag)this.cancelFreeDieDrag();
                     if(this.placingFrames[die.id]){window.cancelAnimationFrame(this.placingFrames[die.id]);delete this.placingFrames[die.id];die.justPlaced=false;}
-                    const group=!!event.shiftKey;
+                    const group=!die.initiativeRequestId && !!event.shiftKey;
                     const initialSelected=!!die.selected;
                     // Shift + arrastar uma peça não selecionada adiciona-a ao grupo.
                     if(group && !die.selected)die.selected=true;
@@ -980,7 +1089,10 @@
                     const origins=selected.map((item,i)=>{
                         const spread=i-(count-1)/2;
                         item.heldForHandoff=true;
-                        return {x:item.x,y:item.y,tilt:(Number(item.tilt)||0)+(Number(item.restAngle)||0),scale:1.055,
+                        // O poliedro agarrado está ligeiramente acima do centro
+                        // lógico. A física deve partir desse ponto VISÍVEL.
+                        const lift=item.initiativeRequestId ? -5+Math.min(1,Math.max(0,Number(item.impact)||0))*2 : 0;
+                        return {x:item.x,y:item.y+lift,tilt:(Number(item.tilt)||0)+(Number(item.restAngle)||0),scale:1.055,
                             parts:item.sides===100?this.percentileOffsets(item).map(part=>({
                                 x:item.x+(Number(part.dx)||0),y:item.y+(Number(part.dy)||0),
                                 tilt:(Number(item.tilt)||0)+(Number(part.rotation)||0)})):null,
@@ -1004,14 +1116,41 @@
                     this.returnHover=false;
                     this.stopDragPhysics();
                 },
+                // Antecipar o handoff da iniciativa para animation.ready: o
+                // callback do palco normal espera ainda outro requestAnimationFrame.
+                // O callback original permanece como fallback (p.ex. movimento reduzido).
+                watchInitiativeLaunch(fx,token,sequence){
+                    const owner=fx?.owner;
+                    if(!owner || sequence===undefined || !owner.rollPhysicsElements)return;
+                    const started=performance.now();
+                    const valid=()=>this.handoffToken===token && owner.rollSequenceId===sequence
+                        && window.SpellboundDiceFX===fx && this.initiativeRequestId!==null;
+                    const inspect=()=>{
+                        if(!valid())return;
+                        const node=owner.rollPhysicsElements()?.find(el=>Number(el.dataset.motionIndex)===0);
+                        const animation=owner.rollPhysicsAnimations?.find(item=>item.element===node)?.animation;
+                        if(node && animation && animation.ready){
+                            animation.ready.then(()=>{
+                                if(valid() && animation.playState!=='idle' && node.isConnected)
+                                    this.beginFreeDiceHandoff(token);
+                            }).catch(()=>{});
+                            return;
+                        }
+                        if(performance.now()-started<500)window.requestAnimationFrame(inspect);
+                    };
+                    // A primeira inspeção ocorre após a atualização do DOM Alpine.
+                    this.$nextTick(inspect);
+                },
                 beginFreeDiceHandoff(token){
                     if(!token||token!==this.handoffToken)return;
                     const ids=new Set(this.handoffIds);
-                    this.freeDice.forEach(die=>{if(ids.has(die.id))die.launching=true;});
+                    const candidates=this.freeDice.filter(die=>ids.has(die.id));
+                    if(candidates.length && candidates.every(die=>die.launching))return;
+                    candidates.forEach(die=>{die.launching=true;die.initiativeLaunchPending=false;});
                     if(this.handoffTimer!==null)window.clearTimeout(this.handoffTimer);
                     this.handoffTimer=window.setTimeout(()=>{
                         if(this.handoffToken!==token)return;
-                        this.freeDice=this.freeDice.filter(die=>!ids.has(die.id));
+                        this.freeDice=this.freeDice.filter(die=>!ids.has(die.id)||!!die.initiativeRequestId);
                         this.handoffToken=null;
                         this.handoffIds=[];
                         this.handoffTimer=null;
@@ -1021,7 +1160,7 @@
                     if(token!==this.handoffToken)return;
                     if(this.handoffTimer!==null)window.clearTimeout(this.handoffTimer);
                     const ids=new Set(this.handoffIds);
-                    this.freeDice=this.freeDice.filter(die=>!ids.has(die.id));
+                    this.freeDice=this.freeDice.filter(die=>!ids.has(die.id)||!!die.initiativeRequestId);
                     this.handoffToken=null;this.handoffIds=[];this.handoffTimer=null;
                 },
                 cancelFreeDiceHandoff(token){
@@ -1030,7 +1169,7 @@
                     const ids=new Set(this.handoffIds);
                     this.freeDice.forEach(die=>{
                         if(ids.has(die.id)){
-                            die.launching=false;die.heldForHandoff=false;die.tilt=0;die.impact=0;die.angularVelocity=0;
+                            die.launching=false;die.heldForHandoff=false;die.initiativeLaunchPending=false;die.tilt=0;die.impact=0;die.angularVelocity=0;
                         }
                     });
                     this.handoffToken=null;this.handoffIds=[];this.handoffTimer=null;
@@ -1046,13 +1185,15 @@
                     await this.throwFreeDice([die],origin?[origin]:null);
                 },
                 async throwFreeDice(dice,origins=null){
-                    if(this.busy||!Array.isArray(dice)||!dice.length)return;
-                    const pending=dice.filter(die=>this.freeDice.some(item=>item.id===die.id)).slice(0,this.freeDiceLimit);
+                    if(this.busy||this.initiativeDiceLocked||!Array.isArray(dice)||!dice.length)return;
+                    const pending=dice.filter(die=>this.isFreeDieInContext(die)&&this.freeDice.some(item=>item.id===die.id)).slice(0,this.freeDiceLimit);
                     if(!pending.length)return;
+                    const initiativeId=pending.length===1 ? pending[0].initiativeRequestId : null;
                     const fx=window.SpellboundDiceFX;
                     if(!fx?.start||!fx?.finish){
-                        pending.forEach(die=>{die.heldForHandoff=false;die.tilt=0;die.impact=0;});
-                        this.error='O palco de rolagem ainda não está disponível.';return;
+                        pending.forEach(die=>{die.heldForHandoff=false;die.initiativeLaunchPending=false;die.tilt=0;die.impact=0;});
+                        this.error='O palco de rolagem ainda não está disponível.';
+                        this.emitInitiativeDiceState(initiativeId,'error',{message:this.error});return;
                     }
                     const shots=pending.map((die,i)=>({
                         die,
@@ -1065,23 +1206,34 @@
                             vx:(Number(die.vx)||0)/18+(Math.random()-.5)*.9,
                             vy:(Number(die.vy)||0)/18+(Math.random()-.5)*.65},
                     }));
-                    const label=shots.length===1?`Dado livre · d${shots[0].die.sides}`:`Dados livres · ${shots.length} dados`;
+                    const label=initiativeId?'Iniciativa':shots.length===1?`Dado livre · d${shots[0].die.sides}`:`Dados livres · ${shots.length} dados`;
                     let token=null;
+                    if(initiativeId)pending[0].initiativeLaunchPending=true;
+                    try {
                     token=fx.start({kind:'free',label,parts:shots.map(s=>({label:`d${s.die.sides}`,expression:s.expression,
                             initialFace:s.die.face==null?'?':String(s.die.face),
                             initialTens:s.die.face==null?'00':String(Math.floor((s.die.face%100)/10)*10).padStart(2,'0'),
                             initialUnits:s.die.face==null?'0':String(s.die.face%10)})),
                         origins:shots.map(s=>s.origin),expression:shots[0].expression,
                         onMotionStart:()=>this.beginFreeDiceHandoff(token)});
-                    if(!token){
-                        pending.forEach(die=>{die.heldForHandoff=false;die.tilt=0;die.impact=0;});
-                        this.error='Conclua a rolagem atual antes de lançar outro dado.';return;
+                    } catch(err) {
+                        pending.forEach(die=>{die.heldForHandoff=false;die.initiativeLaunchPending=false;die.tilt=0;die.impact=0;});
+                        this.error=err?.message||'Não foi possível iniciar a rolagem.';
+                        this.emitInitiativeDiceState(initiativeId,'error',{message:this.error});return;
                     }
+                    if(!token){
+                        pending.forEach(die=>{die.heldForHandoff=false;die.initiativeLaunchPending=false;die.tilt=0;die.impact=0;});
+                        this.error='Conclua a rolagem atual antes de lançar outro dado.';
+                        this.emitInitiativeDiceState(initiativeId,'error',{message:this.error});return;
+                    }
+                    const stageSequence=fx.owner?.rollSequenceId;
                     this.busy=true;
                     this.handoffToken=token;
                     this.handoffIds=pending.map(die=>die.id);
+                    if(initiativeId)this.watchInitiativeLaunch(fx,token,stageSequence);
                     // NÃO remove antes de o palco de animação estar visível.
                     this.error='';
+                    this.emitInitiativeDiceState(initiativeId,'rolling');
                     try{
                         // Cada dado e resolvido pela API e todas as chamadas partem juntas.
                         // A ordem e preservada para vincular as faces aos poliedros animados.
@@ -1113,6 +1265,29 @@
                                 type_label:`d${shot.die.sides}`})),
                         });
                         if(ok===false)throw new Error('Não foi possível apresentar a rolagem.');
+                        if(initiativeId){
+                            // Esta chamada usa o mesmo contrato fromTray da bandeja.
+                            // O nó interativo conserva o ID e fica oculto durante o voo.
+                            const landing=this.initiativeLanding(fx,stageSequence,ok);
+                            if(!landing)throw new Error('A mesa não retornou a posição final do D20. Você pode lançá-lo novamente.');
+                            this.completeFreeDiceHandoff(token);
+                            const die=this.freeDice.find(item=>item.id===pending[0].id&&item.initiativeRequestId===initiativeId);
+                            if(die && this.initiativeRequestId===initiativeId){
+                                die.x=landing.x;die.y=landing.y;die.face=faces[0];
+                                die.tilt=0;die.impact=0;die.angularVelocity=0;
+                                die.vx=0;die.vy=0;die.restAngle=0;die.landedParts=null;
+                                die.heldForHandoff=false;die.initiativeLaunchPending=false;die.justLanded=true;die.justPlaced=false;die.launching=false;
+                                // Atualiza a posição e a visibilidade antes de ocultar
+                                // o palco. Não há novo elemento, recálculo ou reset.
+                                await new Promise(resolve=>this.$nextTick(resolve));
+                                fx.hideLandedFreeDice?.();
+                                this.emitInitiativeDiceState(initiativeId,'result',{face:faces[0]});
+                            }else{
+                                // O chamado foi encerrado enquanto a API respondia.
+                                fx.hideLandedFreeDice?.();
+                            }
+                            return;
+                        }
                         // O palco entrega as posições reais do repouso. Devolvemos os
                         // mesmos dados à camada interativa antes de esconder os animados.
                         this.completeFreeDiceHandoff(token);
@@ -1148,10 +1323,18 @@
                         window.SpellboundDiceFX?.fail?.(token,err?.message||'Falha na rolagem');
                         this.cancelFreeDiceHandoff(token);
                         const existing=new Set(this.freeDice.map(die=>die.id));
-                        const restored=pending.filter(die=>!existing.has(die.id));
-                        restored.forEach(die=>{die.launching=false;die.heldForHandoff=false;die.tilt=0;die.impact=0;});
-                        this.freeDice=[...this.freeDice,...restored].slice(0,this.freeDiceLimit);
+                        const restored=pending.filter(die=>!existing.has(die.id)&&this.isFreeDieInContext(die));
+                        restored.forEach(die=>{die.launching=false;die.heldForHandoff=false;die.initiativeLaunchPending=false;die.tilt=0;die.impact=0;});
+                        if(!initiativeId)this.freeDice=[...this.freeDice,...restored].slice(0,this.freeDiceLimit);
+                        if(initiativeId){
+                            const die=this.freeDice.find(item=>item.id===this.initiativeDieId&&item.initiativeRequestId===initiativeId);
+                            if(die){die.launching=false;die.heldForHandoff=false;die.initiativeLaunchPending=false;die.tilt=0;die.impact=0;die.justLanded=true;}
+                            // Se finish() já concluiu, fail() não tem token ativo;
+                            // ainda assim escondemos o palco desta mesma rolagem.
+                            if(fx.owner?.rollSequenceId===stageSequence)fx.hideLandedFreeDice?.();
+                        }
                         this.error=err?.message||'Não foi possível lançar os dados.';
+                        this.emitInitiativeDiceState(initiativeId,'error',{message:this.error});
                     }finally{this.busy=false;}
                 },
                 }));
@@ -1167,6 +1350,10 @@
      @pointerup.window="endTrayPanelDrag();endTrayPull($event);releaseFreeDie($event)"
      @pointercancel.window="endTrayPanelDrag();endTrayPull($event);cancelFreeDieDrag()"
      @resize.window="clampTrayPanel()"
+     x-on:spellbound:initiative-dice-open.window="openInitiativeDie($event.detail)"
+     x-on:spellbound:initiative-dice-close.window="closeInitiativeDie($event.detail)"
+     x-on:spellbound:initiative-dice-throw.window="throwInitiativeDie($event.detail)"
+     x-on:spellbound:initiative-dice-lock.window="lockInitiativeDie($event.detail)"
      @spellbound:toggle-dice-tray.window="toggleTray()"
      @spellbound:close-dice.window="closeTray()"
      @blur.window="endTrayPanelDrag();cancelFreeDieDrag()"
@@ -1236,19 +1423,21 @@
     </template>
     <template x-teleport="body">
         <div x-show="freeDice.length>0" x-cloak class="character-sheet-theme sb-free-staged-field"
+             :data-initiative-active="String(initiativeRequestId !== null)"
              data-theme="{{ $characterTheme }}">
             <template x-for="die in freeDice" :key="die.id">
-                <div class="sb-free-staged-die" :data-sides="die.sides" :style="freeDiePositionStyle(die)"
+                <div class="sb-free-staged-die" x-show="isFreeDieInContext(die)" :data-sides="die.sides" :style="freeDiePositionStyle(die)"
                      :data-free-die-id="die.id"
-                     :class="{'is-dragging':freeDieDrag?.ids?.includes(die.id)||die.heldForHandoff,'is-selected':die.selected,'is-launching':die.launching,'is-returned':die.justLanded,'is-storing':die.storing,'is-placed':die.justPlaced,'is-natural-20':die.sides===20&&die.face===20,'is-natural-1':die.sides===20&&die.face===1}"
+                     :data-sb-initiative-die="die.initiativeRequestId"
+                     :class="{'is-initiative':!!die.initiativeRequestId,'is-handoff-pending':!!die.initiativeLaunchPending,'is-dragging':freeDieDrag?.ids?.includes(die.id)||die.heldForHandoff,'is-selected':die.selected,'is-launching':die.launching,'is-returned':die.justLanded,'is-storing':die.storing,'is-placed':die.justPlaced,'is-natural-20':die.sides===20&&die.face===20,'is-natural-1':die.sides===20&&die.face===1}"
                      @pointerdown.stop.prevent="beginFreeDieDrag(die,$event)"
                      @contextmenu.stop.prevent="removeFreeDie(die.id)"
                      @dblclick.stop.prevent="throwFreeDie(die)"
                      @keydown.enter.prevent="throwFreeDie(die)" @keydown.space.prevent="toggleFreeDieSelection(die,$event.shiftKey)"
                      @keydown.delete.prevent="removeFreeDie(die.id)" @keydown.backspace.prevent="removeFreeDie(die.id)"
                      tabindex="0" role="button" :aria-pressed="die.selected?'true':'false'"
-                     :title="'d'+die.sides+' · Arraste para rolar · Solte na bandeja para guardar · Shift+arrastar: lançar grupo'"
-                     :aria-label="'d'+die.sides+' · '+(die.selected?'Selecionado':'Não selecionado')+' · Clique para escolher; Shift e clique para selecionar vários; Shift e arraste para lançar o grupo'">
+                     :title="die.initiativeRequestId ? 'D20 de iniciativa · Arraste para lançar' : 'd'+die.sides+' · Arraste para rolar · Solte na bandeja para guardar · Shift+arrastar: lançar grupo'"
+                     :aria-label="die.initiativeRequestId ? 'D20 de iniciativa. Arraste para lançar ou pressione Enter.' : 'd'+die.sides+' · '+(die.selected?'Selecionado':'Não selecionado')+' · Clique para escolher; Shift e clique para selecionar vários; Shift e arraste para lançar o grupo'">
                     <template x-if="die.sides===20&&(die.face===20||die.face===1)&&!die.storing">
                         <span class="sb-free-crit-motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
                     </template>

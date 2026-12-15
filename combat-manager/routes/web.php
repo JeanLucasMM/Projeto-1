@@ -11,6 +11,7 @@ use App\Http\Controllers\CharacterSheetStatsController;
 use App\Http\Controllers\CharacterAttackController;
 use App\Http\Controllers\CharacterItemController;
 use App\Http\Controllers\CharacterPartyController;
+use App\Http\Controllers\CharacterDiaryController;
 use App\Http\Controllers\CharacterFeatureController;
 use App\Http\Controllers\CharacterWalletController;
 use App\Http\Controllers\CharacterCustomizationController;
@@ -21,6 +22,7 @@ use App\Http\Controllers\NpcEditController;
 use App\Http\Controllers\NpcBuilderController;
 use App\Http\Controllers\NpcBuilderDraftController;
 use App\Http\Controllers\CombatController;
+use App\Http\Controllers\CombatRestartController;
 use App\Http\Controllers\FolderController;
 use App\Http\Controllers\WorkspaceFolderController;
 use App\Http\Controllers\DiceRollController;
@@ -424,6 +426,22 @@ Route::middleware('auth')->group(function () {
         '/characters/{character}/items/{item}/features/{feature}/uses',
         [CharacterItemController::class, 'updateFeatureUses']
     )->name('characters.items.features.uses.update');
+
+    /* Diário do personagem (API nova, sem substituir o editor Party ainda). */
+    Route::prefix('characters/{character}/diaries')->name('characters.diaries.')->group(function () {
+        Route::get('/', [CharacterDiaryController::class, 'index'])->name('index');
+        Route::post('/', [CharacterDiaryController::class, 'store'])->name('store');
+        Route::put('/selection', [CharacterDiaryController::class, 'select'])->name('select');
+        Route::get('/{diaryId}', [CharacterDiaryController::class, 'show'])->whereNumber('diaryId')->name('show');
+        Route::post('/{diaryId}/pages', [CharacterDiaryController::class, 'createPage'])
+            ->whereNumber('diaryId')->name('pages.store');
+        Route::patch('/{diaryId}/pages/order', [CharacterDiaryController::class, 'reorderPages'])
+            ->whereNumber('diaryId')->name('pages.order');
+        Route::patch('/{diaryId}/pages/{pageId}', [CharacterDiaryController::class, 'updatePage'])
+            ->whereNumber('diaryId')->whereNumber('pageId')->name('pages.update');
+        Route::delete('/{diaryId}/pages/{pageId}', [CharacterDiaryController::class, 'deletePage'])
+            ->whereNumber('diaryId')->whereNumber('pageId')->name('pages.destroy');
+    });
 
     /*
     |--------------------------------------------------------------------------
@@ -1164,12 +1182,12 @@ Route::middleware('auth')->group(function () {
 
     Route::post(
         '/combats/{combat}/start',
-        [CombatController::class, 'start']
+        [CombatRestartController::class, 'start']
     )->name('combats.start');
 
     Route::post(
         '/combats/{combat}/reset',
-        [CombatController::class, 'reset']
+        [CombatRestartController::class, 'reset']
     )->name('combats.reset');
 
     Route::post(

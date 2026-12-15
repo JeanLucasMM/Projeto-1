@@ -87,16 +87,53 @@ class CharacterCombatInvitationController extends Controller
                 ->latest('id')
                 ->first();
 
-        return response()->json([
-            'success' =>
-                true,
+        /*
+         * O resultado de iniciativa da ficha é temporário ao encontro.
+         * A iniciativa histórica permanece em combat_players e no snapshot do
+         * combat_run, mas combat_value não deve passar para outro combate.
+         * Também reconciliamos quando o jogador volta a abrir a ficha após
+         * o mestre encerrar o encontro enquanto ele estava desconectado.
+         */
+        $activeParticipant = CombatPlayer::query()
+            ->where('character_id', $character->id)
+            ->whereHas('combat', fn ($query) => $query->where('is_active', true))
+            ->exists();
 
-            'call' =>
-                $call
-                    ? $this->payload(
-                        $call
-                    )
-                    : null,
+        $activeEncounter = $activeParticipant || $call !== null;
+        $characterCombat = $character->combat;
+        $overrides = $this->normalizedOverrides($characterCombat?->overrides ?? []);
+        $currentValue = data_get($overrides, 'quick_stats.initiative.combat_value');
+
+        if (!$activeEncounter && $characterCombat && $currentValue !== null) {
+            \Illuminate\Support\Arr::forget($overrides, 'quick_stats.initiative.combat_value');
+            $characterCombat->overrides = $overrides;
+            $characterCombat->save();
+            $currentValue = null;
+        }
+
+        // A ordem do Mestre usa combat_players. Quando o convite ja foi
+        // respondido, priorizamos esse valor para manter as duas telas coerentes.
+        $submittedCall = CombatParticipationRequest::query()
+            ->where('character_id', $character->id)
+            ->where('status', 'accepted')
+            ->whereNotNull('initiative')
+            ->whereHas('combat', fn ($query) => $query->where('is_active', true))
+            ->latest('id')
+            ->first();
+
+        if ($submittedCall) {
+            $registeredValue = CombatPlayer::query()
+                ->where('combat_id', (int) $submittedCall->combat_id)
+                ->where('character_id', (int) $character->id)
+                ->value('initiative');
+            $currentValue = $registeredValue === null ? $currentValue : (int) $registeredValue;
+        }
+
+        return response()->json([
+            'success' => true,
+            'call' => $call ? $this->payload($call) : null,
+            'active_encounter' => $activeEncounter,
+            'combat_initiative' => $activeEncounter && $currentValue !== null ? (int) $currentValue : null,
         ]);
     }
 
@@ -305,6 +342,12 @@ class CharacterCombatInvitationController extends Controller
             $request,
             $character
         );
+
+        // Corrigir uma iniciativa ja registrada e diferente de rolar novamente.
+        // A rota e a mesma, mas a operacao tem autorizacao e transacao proprias.
+        if ($request->boolean('manual_correction')) {
+            return $this->correctRecordedInitiative($request, $character);
+        }
 
         $validated =
             $request->validate([
@@ -528,6 +571,66 @@ class CharacterCombatInvitationController extends Controller
         );
     }
 
+
+    private function correctRecordedInitiative(
+        Request $request,
+        Character $character
+    ): JsonResponse {
+        $validated = $request->validate([
+            'manual_correction' => ['required', 'accepted'],
+            'initiative' => ['required', 'integer', 'between:-100,200'],
+        ]);
+
+        return DB::transaction(function () use ($character, $validated): JsonResponse {
+            // A correcao e permitida somente para quem ja consta na fila
+            // de um encontro ativo. Funciona tambem quando o Mestre incluiu
+            // o personagem diretamente, sem convite.
+            $player = CombatPlayer::query()
+                ->where('character_id', $character->id)
+                ->whereHas('combat', fn ($query) => $query->where('is_active', true))
+                ->orderByDesc('combat_id')
+                ->lockForUpdate()
+                ->first();
+
+            abort_unless($player, 422, 'Personagem nao esta registrado em um encontro ativo.');
+
+            $call = CombatParticipationRequest::query()
+                ->where('character_id', $character->id)
+                ->where('combat_id', (int) $player->combat_id)
+                ->where('status', 'accepted')
+                ->lockForUpdate()
+                ->latest('id')
+                ->first();
+
+            $previous = (int) $player->initiative;
+            $total = (int) $validated['initiative'];
+            $player->initiative = $total;
+            $player->save();
+            if ($call) {
+                $call->initiative = $total;
+                $call->save();
+            }
+            $this->syncInitiativeToQuickStats($character, $total);
+
+            if ($previous !== $total) {
+                DB::table('combat_logs')->insert([
+                    'combat_id' => (int) $player->combat_id,
+                    'round' => (int) ($player->combat?->current_round ?? 1),
+                    'turn' => (int) ($player->combat?->current_turn ?? 0),
+                    'description' => "{$character->name} corrigiu a iniciativa de {$previous} para {$total}.",
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            }
+
+            return response()->json([
+                'success' => true,
+                'total' => $total,
+                'previous' => $previous,
+                'combat_id' => (int) $player->combat_id,
+            ]);
+        });
+    }
 
     private function authorizeOwner(
         Request $request,

@@ -1049,6 +1049,31 @@
                 }
             }
 
+            /* V66.2.313 — Resultado conciso, sem ação textual redundante. */
+            .hero-initiative-result-row{display:flex;align-items:center;justify-content:space-between;gap:16px}
+            .hero-initiative-result-info{display:flex;flex-direction:column;gap:4px;min-width:0}
+            .hero-initiative-result-context{font:650 10px/1.35 system-ui,sans-serif;color:var(--theme-text-secondary)}
+            .hero-initiative-result-controls{display:flex;align-items:center;gap:6px;flex:none}
+            .hero-initiative-result-input{width:78px!important;height:38px!important;border-radius:10px!important;text-align:center;font-size:20px!important}
+            .hero-initiative-result-input:disabled{opacity:.68;cursor:default}
+            .hero-initiative-reset{display:grid;place-items:center;width:34px;height:36px;border:1px solid var(--theme-border-soft,var(--theme-border));border-radius:10px;background:var(--theme-surface-raised);color:var(--theme-text-secondary);transition:background .18s,color .18s,border-color .18s}
+            .hero-initiative-reset:hover:not(:disabled),.hero-initiative-reset:focus-visible{color:var(--theme-text-strong);background:var(--theme-card-hover);border-color:var(--theme-border-strong)}
+            .hero-initiative-reset:disabled{opacity:.35;cursor:default}
+            .hero-initiative-result-footnote{margin:9px 0 0;font:600 9px/1.45 system-ui,sans-serif;color:var(--theme-text-secondary)}
+            .hero-initiative-confirm-shade{background:rgba(9,8,9,.53);backdrop-filter:blur(3px)}
+            .hero-initiative-confirm-popup{max-width:350px;padding:20px;border:1px solid var(--theme-modal-border,var(--theme-border));border-radius:16px;background:var(--theme-modal-surface,var(--theme-paper-strong));color:var(--theme-text-primary);box-shadow:0 24px 70px rgba(0,0,0,.34)}
+            .hero-initiative-confirm-title-row{display:flex;align-items:center;gap:10px}
+            .hero-initiative-confirm-symbol{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;border:1px solid var(--theme-border-strong);background:var(--theme-accent-softer);color:var(--theme-text-strong);font:850 14px/1 Georgia,serif}
+            .hero-initiative-confirm-title-row h4{margin:0;color:var(--theme-text-strong);font:750 18px/1.2 Georgia,serif}
+            .hero-initiative-confirm-popup p{margin:13px 0 0;font:500 12px/1.55 system-ui,sans-serif}
+            .hero-initiative-confirm-popup p strong{color:var(--theme-text-strong);font-weight:750}
+            .hero-initiative-confirm-values{display:flex;align-items:center;justify-content:center;gap:16px;margin:17px 0;padding:9px 12px;border-top:1px solid var(--theme-border-soft);border-bottom:1px solid var(--theme-border-soft);color:var(--theme-text-secondary)}
+            .hero-initiative-confirm-values span{min-width:45px;text-align:center;color:var(--theme-text-strong);font:800 19px/1.2 Georgia,serif;font-variant-numeric:tabular-nums}
+            .hero-initiative-confirm-actions{display:flex;justify-content:flex-end;gap:8px}
+            .hero-initiative-confirm-actions button{min-height:34px;padding:8px 13px;border-radius:9px;font:800 10px/1.1 system-ui,sans-serif;cursor:pointer}
+            .hero-initiative-confirm-actions button:disabled{opacity:.5;cursor:wait}
+            @media(max-width:400px){.hero-initiative-result-row{gap:8px}.hero-initiative-result-input{width:64px!important}}
+
             /* V34 — Iniciativa e Percepção: mesma linguagem limpa de Movimento. */
             .character-sheet-theme[data-theme] .hero-quick-editor-modal {
                 width: min(500px, calc(100vw - 24px)) !important;
@@ -1153,6 +1178,75 @@
                 overflow-wrap: anywhere;
             }
 
+
+            /* V66.2.321 — Convocação: D20 arrastável e resultado centralizado. */
+            /* V66.2.329 — histórico de duas faces para vantagem/desvantagem. */
+            .character-sheet-theme[data-theme] .hero-combat-call-modal .sb-call-roll-history{
+                width:100%;display:flex;align-items:center;justify-content:center;gap:5px;
+                min-height:0;flex-wrap:wrap;margin:6px 0 0;
+            }
+            .character-sheet-theme[data-theme] .hero-combat-call-modal .sb-call-roll-chip{
+                display:inline-flex;align-items:center;gap:6px;min-width:64px;justify-content:center;
+                border:1px solid var(--theme-border-soft);border-radius:8px;
+                background:var(--theme-surface-raised);color:var(--theme-text-strong);
+                padding:5px 9px;font:800 12px/1.1 Georgia,serif;font-variant-numeric:tabular-nums;
+            }
+            .character-sheet-theme[data-theme] .hero-combat-call-modal .sb-call-roll-chip.is-picked{
+                border-color:var(--theme-accent);background:var(--theme-accent-softer);
+            }
+            .character-sheet-theme[data-theme] .hero-combat-call-modal button.sb-call-roll-chip {
+                cursor:pointer;transition:border-color .16s ease,background .16s ease,transform .16s ease;
+            }
+            .character-sheet-theme[data-theme] .hero-combat-call-modal button.sb-call-roll-chip:hover {
+                border-color:var(--theme-accent);transform:translateY(-1px);
+            }
+            .character-sheet-theme[data-theme] .hero-combat-call-modal button.sb-call-roll-chip:focus-visible {
+                outline:2px solid var(--theme-accent);outline-offset:2px;
+            }
+            .hero-combat-call-modal .sb-call-dice-area{display:flex;flex-direction:column;align-items:center;gap:6px;margin:16px 0 8px;text-align:center}
+            .hero-combat-call-modal .sb-call-dice-kicker{color:var(--theme-label,#a1846b);font:800 9px/1.2 system-ui,sans-serif;letter-spacing:.13em}
+            .hero-combat-call-modal .sb-call-dice-surface{display:grid;place-items:center;width:100%;height:103px;border-radius:15px;border:1px dashed var(--theme-border-soft,#65514a);background:color-mix(in srgb,var(--theme-surface-inset,#1c1715) 46%,transparent);overflow:visible}
+
+            .hero-combat-call-modal .sb-call-dice-hint{font:600 9px/1.4 system-ui,sans-serif;color:var(--theme-text-secondary,#a1846b)}
+            .hero-combat-call-modal .sb-call-total-box{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-width:0}
+            .hero-combat-call-modal .sb-call-total-box>span,.hero-combat-call-modal .sb-call-total-box>p{width:100%;text-align:center}
+            .hero-combat-call-modal .sb-call-final-box input{text-align:center!important;appearance:textfield;-moz-appearance:textfield}
+            .hero-combat-call-modal .sb-call-final-box input::-webkit-inner-spin-button,.hero-combat-call-modal .sb-call-final-box input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+            /* V66.2.322 — superfície limpa, cor do tema e dado livre no body. */
+            .character-sheet-theme[data-theme] .hero-combat-call-modal .sb-call-dice-area{margin:10px 0 3px;gap:5px}
+            .character-sheet-theme[data-theme] .hero-combat-call-modal .sb-call-dice-surface{height:76px;border:0;background:transparent;border-radius:0;overflow:visible;pointer-events:none}
+
+            .character-sheet-theme[data-theme] .hero-combat-call-modal .sb-call-total-box{padding:11px!important}
+            .character-sheet-theme[data-theme] .hero-combat-call-modal .sb-call-final-box input{
+                display:block!important;width:100%!important;min-height:38px!important;
+                background:transparent!important;color:var(--theme-text-strong)!important;
+                text-align:center!important;border:0!important;padding:0!important;margin:3px 0 0!important;
+                outline:0!important;box-shadow:none!important;font:900 27px/1.4 Georgia,serif!important;
+                font-variant-numeric:tabular-nums;caret-color:var(--theme-accent)!important;
+            }
+            .character-sheet-theme[data-theme] .hero-combat-call-modal .sb-call-final-box input:focus{box-shadow:none!important}
+
+            /* V66.2.332: dado livre; resultado e últimas duas faces na mesma linha. */
+
+            .character-sheet-theme[data-theme] .hero-combat-call-modal .sb-call-result-row{
+                display:flex;align-items:center;justify-content:center;gap:7px;
+                width:100%;min-width:0;min-height:40px;margin-top:2px;
+            }
+            .character-sheet-theme[data-theme] .hero-combat-call-modal .sb-call-result-row input{
+                flex:1 1 44px;width:50px!important;min-width:0!important;
+                margin:0!important;padding:0!important;
+            }
+            .character-sheet-theme[data-theme] .hero-combat-call-modal .sb-call-result-row .sb-call-roll-history{
+                display:flex;flex:0 0 auto;width:auto;max-width:none;margin:0;gap:5px;
+                justify-content:flex-end;flex-wrap:nowrap;
+            }
+            /* V66.2.337 — somente as faces, legíveis, sem ampliar o quadro. */
+            .character-sheet-theme[data-theme] .hero-combat-call-modal .sb-call-result-row .sb-call-roll-chip{
+                flex:none;box-sizing:border-box;width:32px;min-width:32px;height:32px;
+                padding:0;gap:0;font:800 18px/1 Georgia,serif;border-radius:7px;
+                font-variant-numeric:tabular-nums;
+            }
+
         </style>
     @endpush
 @endonce
@@ -1247,9 +1341,17 @@
                         combatCallBusy: false,
                         combatCallRolling: false,
                         combatCallDie: null,
+                        // Até duas faces para vantagem/desvantagem, sem perder o primeiro resultado.
+                        combatCallRolls: [],
+                        combatCallSelectedRollIndex: -1,
                         combatCallFinalInitiative: null,
-                        combatCallRollingPreview: 20,
-                        combatCallRollingTimer: null,
+                        // V66.2.335 — a bandeja é a única proprietária do D20.
+                        combatCallDiceRequest: null,
+                        combatCallDiceSpawnQueued: false,
+                        combatCallDiceSpawnAttempts: 0,
+                        combatCallDiceDestroyed: false,
+                        combatCallPollEpoch: 0,
+                        combatCallPollInFlight: false,
 
                         /*
                          * Proteção contra uma resposta atrasada do polling
@@ -1259,6 +1361,8 @@
                         combatCallError: null,
                         combatCallPollTimer: null,
                         combatCallCountdownTimer: null,
+                        // Estado autoritativo do encontro, atualizado pelo polling.
+                        initiativeCombatActive: false,
 
                         initiativeOpen: false,
                         movementOpen: false,
@@ -1291,6 +1395,11 @@
                                 ),
 
                         lastInitiativeRoll: null,
+
+                        // V66.2.312: a iniciativa registrada só muda após confirmação.
+                        initiativeBeforeEdit: null,
+                        initiativeConfirmationOpen: false,
+                        initiativeCorrectionError: null,
 
                         movementBase:
                             Math.max(
@@ -1701,6 +1810,8 @@
                         },
 
                         destroy() {
+                            this.combatCallDiceDestroyed = true;
+                            this.combatCallPollEpoch++;
                             if (this.combatCallPollTimer) {
                                 window.clearInterval(this.combatCallPollTimer);
                             }
@@ -1709,10 +1820,7 @@
                                 window.clearInterval(this.combatCallCountdownTimer);
                             }
 
-                            if (this.combatCallRollingTimer) {
-                                window.clearInterval(this.combatCallRollingTimer);
-                                this.combatCallRollingTimer = null;
-                            }
+                            this.closeCombatCallDice();
                         },
 
                         get combatCallCountdownLabel() {
@@ -1741,6 +1849,26 @@
                                     ? '+'
                                     : ''
                             ) + value;
+                        },
+
+                        get combatCallSelectedDie() {
+                            const rolls = Array.isArray(this.combatCallRolls) ? this.combatCallRolls : [];
+                            const i = Number(this.combatCallSelectedRollIndex);
+                            if (!Number.isInteger(i) || i < 0 || i >= rolls.length) return null;
+                            const face = Number(rolls[i]);
+                            return Number.isInteger(face) && face >= 1 && face <= 20 ? face : null;
+                        },
+
+                        selectCombatCallRoll(index) {
+                            if (this.combatCallRolling || this.combatCallBusy) return;
+                            const i = Number(index);
+                            if (!Number.isInteger(i) || i < 0 || i >= this.combatCallRolls.length) return;
+                            this.combatCallSelectedRollIndex = i;
+                            const face = this.combatCallSelectedDie;
+                            if (face !== null) {
+                                this.combatCallDie = face;
+                                this.combatCallFinalInitiative = face + this.combatCallEffectiveBonus;
+                            }
                         },
 
                         get combatCallRolledTotal() {
@@ -1798,6 +1926,7 @@
 
                         async checkCombatCall() {
                             if (
+                                this.combatCallDiceDestroyed || this.combatCallPollInFlight ||
                                 !this.combatCallEnabled
                                 ||
                                 !this.combatCallStatusUrl
@@ -1811,6 +1940,8 @@
                                 return;
                             }
 
+                            this.combatCallPollInFlight = true;
+                            const epoch = this.combatCallPollEpoch;
                             try {
                                 const response = await fetch(
                                     this.combatCallStatusUrl,
@@ -1824,6 +1955,7 @@
                                     }
                                 );
 
+                                if (this.combatCallDiceDestroyed || epoch !== this.combatCallPollEpoch) return;
                                 if (response.status === 401 || response.status === 403) {
                                     this.destroy();
                                     return;
@@ -1834,6 +1966,17 @@
                                 }
 
                                 const data = await response.json();
+                                // Um polling iniciado antes de um lançamento/POST não
+                                // pode desmontar o D20 ou restaurar um chamado antigo.
+                                if (this.combatCallDiceDestroyed || epoch !== this.combatCallPollEpoch || this.combatCallBusy || this.combatCallRolling) return;
+                                this.initiativeCombatActive = data?.active_encounter === true;
+                                // Não substituir o texto enquanto o jogador está editando.
+                                // O servidor remove apenas combat_value quando não há
+                                // mais combate; proficiência e bônus são permanentes.
+                                if (!this.initiativeOpen && !this.saving &&
+                                    Object.prototype.hasOwnProperty.call(data, 'combat_initiative')) {
+                                    this.combatInitiative = this.normalizedInitiativeValue(data.combat_initiative);
+                                }
                                 let nextCall = data?.call ?? null;
 
                                 /*
@@ -1867,8 +2010,11 @@
                                     nextCall?.request_id !== this.combatCall?.request_id;
 
                                 if (changedRequest) {
+                                    this.closeCombatCallDice();
                                     this.combatCallDie =
                                         null;
+                                    this.combatCallRolls = [];
+                                    this.combatCallSelectedRollIndex = -1;
 
                                     this.combatCallFinalInitiative =
                                         null;
@@ -1878,12 +2024,15 @@
                                 }
 
                                 this.combatCall = nextCall;
+                                this.ensureCombatCallDice();
                                 this.combatCallSecondsLeft =
                                     nextCall?.phase === 'join'
                                         ? (parseInt(nextCall.seconds_left) || 0)
                                         : null;
                             } catch (error) {
                                 // polling silencioso
+                            } finally {
+                                this.combatCallPollInFlight = false;
                             }
                         },
 
@@ -1915,6 +2064,7 @@
                                 return;
                             }
 
+                            this.combatCallPollEpoch++;
                             this.combatCallBusy = true;
                             this.combatCallError = null;
 
@@ -1957,7 +2107,9 @@
 
                                 this.combatCallDie =
                                     null;
-
+                                this.combatCallRolls = [];
+                                this.combatCallSelectedRollIndex = -1;
+                                this.closeCombatCallDice();
                                 this.combatCallFinalInitiative =
                                     null;
                             } catch (error) {
@@ -1966,152 +2118,113 @@
                                     ?? 'Não foi possível responder ao combate.';
                             } finally {
                                 this.combatCallBusy = false;
+                                this.ensureCombatCallDice();
                             }
                         },
 
-                        async rollCombatCallInitiative(mode = 'normal') {
-                            if (
-                                this.combatCall?.phase !== 'initiative'
-                                ||
-                                this.combatCallBusy
-                                ||
-                                this.combatCallRolling
-                            ) {
+                        // O modal só fornece o ponto inicial e consome as faces.
+                        // Nenhum clone, seletor de palco, fallback de coordenadas ou
+                        // controle de animação pertence a este componente.
+                        // V66.2.336: a âncora está no body por x-teleport.
+                        // Não depender de $refs para localizar um nó teleportado.
+                        sendCombatCallDiceCommand(action, detail) {
+                            const bridge = window.SpellboundInitiativeTray;
+                            if (bridge && typeof bridge[action] === 'function') {
+                                bridge[action](detail);
+                            } else {
+                                window.dispatchEvent(new CustomEvent('spellbound:initiative-dice-' + action, {detail}));
+                            }
+                        },
+                        ensureCombatCallDice() {
+                            const id = this.combatCall?.phase === 'initiative'
+                                ? String(this.combatCall.request_id ?? '') : '';
+                            if (!id) {
+                                this.closeCombatCallDice();
                                 return;
                             }
-
-                            this.combatCallRolling = true;
-                            this.combatCallError = null;
-                            const sbStage = window.SpellboundDiceFX;
-                            const choice = window.SpellboundD20Gestures.choice(mode);
-                            const sbToken = sbStage?.start?.({
-                                label:'Iniciativa · Convocação', expression:'1d20', kind:'initiative',
-                                advantageMode:choice, reroll:next => this.rollCombatCallInitiative(next),
-                            }) ?? null;
-
-                            if (this.combatCallRollingTimer) {
-                                window.clearInterval(
-                                    this.combatCallRollingTimer
-                                );
-                            }
-
-                            this.combatCallRollingPreview =
-                                Math.floor(
-                                    Math.random() * 20
-                                ) + 1;
-
-                            this.combatCallRollingTimer =
-                                window.setInterval(
-                                    () => {
-                                        this.combatCallRollingPreview =
-                                            Math.floor(
-                                                Math.random() * 20
-                                            ) + 1;
-                                    },
-                                    70
-                                );
-
-                            let roll = Math.floor(Math.random() * 20) + 1;
-                            let combined = null;
-                            const startedAt = Date.now();
-
-                            if (choice !== 'normal') {
-                                combined = await window.SpellboundD20Gestures.rollTwo({
-                                    url:this.rollUrl, expression:'1d20', modifier:0, mode:choice, fallback:true,
-                                    headers:{'Content-Type':'application/json','Accept':'application/json',
-                                        'X-CSRF-TOKEN':document.querySelector('meta[name="csrf-token"]')?.content ?? '{{ csrf_token() }}',
-                                        'X-Requested-With':'XMLHttpRequest'},
-                                });
-                                roll = combined.die;
-                            } else {
-                            try {
-                                const response = await fetch(
-                                    this.rollUrl,
-                                    {
-                                        method: 'POST',
-                                        headers: {
-                                            'Content-Type': 'application/json',
-                                            'Accept': 'application/json',
-                                            'X-CSRF-TOKEN': document
-                                                .querySelector('meta[name="csrf-token"]')
-                                                ?.getAttribute('content')
-                                                ?? '{{ csrf_token() }}',
-                                            'X-Requested-With': 'XMLHttpRequest',
-                                        },
-                                        body: JSON.stringify({ expression: '1d20' }),
+                            if (this.combatCallDiceDestroyed || this.combatCallDiceSpawnQueued || this.combatCallBusy || this.combatCallRolling) return;
+                            this.combatCallDiceSpawnQueued = true;
+                            // Depois de x-show e x-teleport aplicarem a atualização.
+                            this.$nextTick(() => window.requestAnimationFrame(() => {
+                                this.combatCallDiceSpawnQueued = false;
+                                if (this.combatCallDiceDestroyed || this.combatCall?.phase !== 'initiative' ||
+                                    String(this.combatCall.request_id) !== id || this.combatCallBusy || this.combatCallRolling) return;
+                                const slot = [...document.querySelectorAll('[data-sb-initiative-slot]')].find(el =>
+                                    el.getAttribute('data-sb-initiative-slot') === id && el.getClientRects().length > 0);
+                                const rect = slot?.getBoundingClientRect();
+                                if (!rect || rect.width <= 0 || rect.height <= 0) {
+                                    this.combatCallDiceSpawnAttempts++;
+                                    if (this.combatCallDiceSpawnAttempts >= 3 && !this.combatCallDiceRequest) {
+                                        this.combatCallError = 'Não foi possível localizar o ponto de lançamento do D20.';
                                     }
-                                );
-
-                                if (response.ok) {
-                                    const result = await response.json();
-                                    const apiValue =
-                                        result?.data?.total
-                                        ?? result?.data?.result
-                                        ?? result?.data?.value
-                                        ?? result?.data?.sum
-                                        ?? result?.total
-                                        ?? result?.result
-                                        ?? null;
-
-                                    if (
-                                        apiValue !== null
-                                        &&
-                                        !Number.isNaN(parseInt(apiValue))
-                                    ) {
-                                        roll = Math.max(1, Math.min(20, parseInt(apiValue)));
-                                    }
+                                    return; // o polling repetirá; nunca inventar uma posição de queda.
                                 }
-                            } catch (error) {
-                                // mesmo fallback local já usado pela iniciativa atual
-                            }
-                            }
-
-                            const elapsed = Date.now() - startedAt;
-
-                            if (elapsed < 700) {
-                                await new Promise(
-                                    resolve => window.setTimeout(resolve, 700 - elapsed)
-                                );
-                            }
-
-                            if (this.combatCallRollingTimer) {
-                                window.clearInterval(
-                                    this.combatCallRollingTimer
-                                );
-
-                                this.combatCallRollingTimer =
-                                    null;
-                            }
-
-                            this.combatCallRollingPreview =
-                                roll;
-
-                            this.combatCallDie =
-                                roll;
-
-                            this.combatCallFinalInitiative =
-                                (
-                                    roll
-                                    +
-                                    this.combatCallEffectiveBonus
-                                );
-
-                            if (sbToken) await sbStage.finish(sbToken, {
-                                label:'Iniciativa · Convocação', expression:'1d20',
-                                rolls:combined?.rolls ?? [roll], natural:roll, total:this.combatCallFinalInitiative,
-                                advantageMode:choice, selectedIndex:combined?.selectedIndex ?? null,
-                                modifier:this.combatCallEffectiveBonus,
+                                const detail = {
+                                    requestId: id,
+                                    x: rect.left + rect.width / 2,
+                                    y: rect.top + rect.height / 2,
+                                    face: this.combatCallRolls.at(-1) ?? null,
+                                    accepted: false,
+                                    handled: false,
+                                };
+                                this.sendCombatCallDiceCommand('open', detail);
+                                if (detail.accepted) {
+                                    this.combatCallDiceRequest = id;
+                                    this.combatCallDiceSpawnAttempts = 0;
+                                    if (['Mesa de dados indisponível.', 'Não foi possível localizar o ponto de lançamento do D20.'].includes(this.combatCallError)) this.combatCallError = null;
+                                } else {
+                                    this.combatCallDiceSpawnAttempts++;
+                                    if (!detail.handled && this.combatCallDiceSpawnAttempts >= 3) this.combatCallError = 'Mesa de dados indisponível.';
+                                }
+                            }));
+                        },
+                        closeCombatCallDice() {
+                            const id = this.combatCallDiceRequest;
+                            this.combatCallDiceRequest = null;
+                            this.combatCallDiceSpawnAttempts = 0;
+                            if (id !== null) this.sendCombatCallDiceCommand('close', {requestId: id});
+                        },
+                        lockCombatCallDice(locked) {
+                            if (this.combatCallDiceRequest !== null) this.sendCombatCallDiceCommand('lock', {
+                                requestId: this.combatCallDiceRequest, locked: !!locked,
                             });
-                            this.combatCallRolling =
-                                false;
-
-                            /*
-                             * Importante:
-                             * NÃO envia automaticamente.
-                             *
-                             * O Player precisa ver o d20, o bônus e a
-                             * iniciativa final antes de confirmar.
-                             */
+                        },
+                        receiveCombatCallDiceState(detail = {}) {
+                            if (this.combatCall?.phase !== 'initiative' ||
+                                String(this.combatCall.request_id) !== String(detail.requestId)) return;
+                            if (detail.state === 'rolling') {
+                                this.combatCallPollEpoch++;
+                                this.combatCallRolling = true;
+                                this.combatCallError = null;
+                                return;
+                            }
+                            if (detail.state === 'error') {
+                                this.combatCallRolling = false;
+                                this.combatCallError = detail.message || 'Não foi possível rolar o D20.';
+                                return;
+                            }
+                            if (detail.state !== 'result') return;
+                            const face = Number(detail.face);
+                            this.combatCallRolling = false;
+                            if (!Number.isInteger(face) || face < 1 || face > 20) {
+                                this.combatCallError = 'O servidor não retornou uma face válida para o D20.';
+                                return;
+                            }
+                            this.combatCallError = null;
+                            this.combatCallRolls = [...this.combatCallRolls, face].slice(-2);
+                            this.combatCallSelectedRollIndex = this.combatCallRolls.length - 1;
+                            this.combatCallDie = face;
+                            this.combatCallFinalInitiative = face + this.combatCallEffectiveBonus;
+                        },
+                        // Compatibilidade com atalhos antigos; o motor continua sendo
+                        // o da bandeja. Não há uma segunda chamada à API /api/roll.
+                        rollCombatCallInitiative() {
+                            if (this.combatCall?.phase !== 'initiative' || this.combatCallBusy || this.combatCallRolling) return;
+                            if (this.combatCallDiceRequest === null) {
+                                this.ensureCombatCallDice();
+                                return;
+                            }
+                            this.sendCombatCallDiceCommand('throw', {requestId: this.combatCallDiceRequest});
                         },
 
                         async submitCombatCallInitiative() {
@@ -2127,7 +2240,7 @@
 
                             const parsedDieRoll =
                                 parseInt(
-                                    this.combatCallDie
+                                    this.combatCallSelectedDie ?? this.combatCallDie
                                 );
 
                             const dieRoll =
@@ -2155,8 +2268,10 @@
                                 return;
                             }
 
+                            this.combatCallPollEpoch++;
                             this.combatCallBusy = true;
                             this.combatCallError = null;
+                            this.lockCombatCallDice(true);
 
                             const requestId =
                                 this.combatCall.request_id;
@@ -2259,11 +2374,15 @@
                                 this.completedCombatCallRequestId =
                                     requestId;
 
+                                // Remova somente o D20 reservado para este chamado.
+                                this.closeCombatCallDice();
                                 this.combatCall =
                                     null;
 
                                 this.combatCallDie =
                                     null;
+                                this.combatCallRolls = [];
+                                this.combatCallSelectedRollIndex = -1;
 
                                 this.combatCallFinalInitiative =
                                     null;
@@ -2276,10 +2395,94 @@
                                     ?? 'Não foi possível enviar a iniciativa.';
                             } finally {
                                 this.combatCallBusy = false;
+                                this.lockCombatCallDice(false);
                             }
                         },
 
+                        openInitiativeEditor() {
+                            this.initiativeBeforeEdit = this.normalizedInitiativeValue(this.combatInitiative);
+                            this.initiativeConfirmationOpen = false;
+                            this.initiativeCorrectionError = null;
+                            this.initiativeOpen = true;
+                        },
+
+                        closeInitiativeEditor() {
+                            this.initiativeConfirmationOpen = false;
+                            // Não mantém um resultado editado, mas não salvo, ao sair.
+                            this.combatInitiative = this.initiativeBeforeEdit;
+                            this.initiativeOpen = false;
+                        },
+
+                        normalizedInitiativeValue(value) {
+                            if (value === null || value === undefined || value === '') return null;
+                            const n = Number(value);
+                            return Number.isInteger(n) ? n : null;
+                        },
+
+                        async saveInitiativeEditor(confirmed = false) {
+                            if (this.saving) return;
+                            const value = this.normalizedInitiativeValue(this.combatInitiative);
+                            if (value !== null && (value < -100 || value > 200)) return;
+                            const changed = value !== this.initiativeBeforeEdit;
+                            if (changed && !this.initiativeCombatActive) {
+                                // Fora de encontro não existe resultado para corrigir.
+                                this.combatInitiative = this.initiativeBeforeEdit;
+                                return;
+                            }
+                            if (changed && !confirmed) {
+                                this.initiativeConfirmationOpen = true;
+                                return;
+                            }
+                            this.initiativeCorrectionError = null;
+                            if (changed) {
+                                if (value === null) {
+                                    this.initiativeCorrectionError = 'Uma iniciativa ja enviada nao pode ser apagada enquanto o encontro estiver ativo. Informe o valor correto.';
+                                    this.initiativeConfirmationOpen = false;
+                                    return;
+                                }
+                                if (!this.combatCallInitiativeUrl) {
+                                    this.initiativeCorrectionError = 'Rota de iniciativa indisponivel. Nenhuma correcao foi registrada.';
+                                    return;
+                                }
+                                this.saving = true;
+                                try {
+                                    const response = await fetch(this.combatCallInitiativeUrl, {
+                                        method: 'POST',
+                                        headers: {
+                                            'Content-Type': 'application/json',
+                                            'Accept': 'application/json',
+                                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '{{ csrf_token() }}',
+                                            'X-Requested-With': 'XMLHttpRequest',
+                                        },
+                                        body: JSON.stringify({manual_correction: true, initiative: value}),
+                                    });
+                                    const data = await response.json().catch(() => ({}));
+                                    if (!response.ok || !data?.success) throw new Error(data?.message || 'Nao foi possivel atualizar a iniciativa no combate.');
+                                    this.combatInitiative = Number(data.total);
+                                } catch (error) {
+                                    this.initiativeCorrectionError = error?.message || 'Erro ao corrigir iniciativa no combate.';
+                                    this.initiativeConfirmationOpen = false;
+                                    return;
+                                } finally {
+                                    this.saving = false;
+                                }
+                            }
+                            const success = await this.persist(false);
+                            if (!success) {
+                                this.initiativeCorrectionError = 'A iniciativa foi enviada ao combate, mas nao foi possivel salvar as demais configuracoes da ficha. Reabra o editor para conferir.';
+                                return;
+                            }
+                            if (changed) {
+                                this.lastInitiativeRoll = null;
+                                this.emitInitiativeChange('manual');
+                            }
+                            this.initiativeBeforeEdit = value;
+                            this.initiativeConfirmationOpen = false;
+                            this.initiativeOpen = false;
+                        },
+
                         closeAll() {
+                            this.initiativeConfirmationOpen = false;
                             this.initiativeOpen = false;
                             this.movementOpen = false;
                             this.perceptionOpen = false;
@@ -2379,196 +2582,21 @@
                             }
                         },
 
+                        // V66.2.311 — Rolagem oficial somente durante convocação
+                        // aceita. Quick Stats permanece disponível para correção manual.
                         async rollInitiative(mode = 'normal') {
                             if (
-                                this.rollingInitiative
-                                ||
-                                this.saving
+                                !this.combatCallEnabled
+                                || this.combatCall?.phase !== 'initiative'
+                                || !this.combatCall?.request_id
+                                || this.combatCallBusy
+                                || this.combatCallRolling
                             ) {
                                 return;
                             }
-
-                            this.rollingInitiative =
-                                true;
-                            const sbStage = window.SpellboundDiceFX;
-                            const choice = window.SpellboundD20Gestures.choice(mode);
-                            const sbToken = sbStage?.start?.({
-                                label:'Iniciativa', expression:'1d20', kind:'initiative',
-                                advantageMode:choice, reroll:next => this.rollInitiative(next),
-                            }) ?? null;
-
-                            let roll =
-                                Math.floor(
-                                    Math.random() * 20
-                                ) + 1;
-                            let combined = null;
-
-                            if (choice !== 'normal') {
-                                combined = await window.SpellboundD20Gestures.rollTwo({
-                                    url:this.rollUrl, expression:'1d20', modifier:0, mode:choice, fallback:true,
-                                    headers:{'Content-Type':'application/json','Accept':'application/json',
-                                        'X-CSRF-TOKEN':document.querySelector('meta[name="csrf-token"]')?.content ?? '{{ csrf_token() }}',
-                                        'X-Requested-With':'XMLHttpRequest'},
-                                });
-                                roll = combined.die;
-                            } else {
-                            try {
-                                const response =
-                                    await fetch(
-                                        this.rollUrl,
-                                        {
-                                            method: 'POST',
-
-                                            headers: {
-                                                'Content-Type':
-                                                    'application/json',
-
-                                                'Accept':
-                                                    'application/json',
-
-                                                'X-CSRF-TOKEN':
-                                                    document
-                                                        .querySelector(
-                                                            'meta[name="csrf-token"]'
-                                                        )
-                                                        ?.getAttribute(
-                                                            'content'
-                                                        )
-                                                    ?? '{{ csrf_token() }}',
-
-                                                'X-Requested-With':
-                                                    'XMLHttpRequest',
-                                            },
-
-                                            body:
-                                                JSON.stringify({
-                                                    expression:
-                                                        '1d20',
-                                                }),
-                                        }
-                                    );
-
-                                if (response.ok) {
-                                    const result =
-                                        await response.json();
-
-                                    const apiValue =
-                                        result?.data?.total
-                                        ?? result?.data?.result
-                                        ?? result?.data?.value
-                                        ?? result?.data?.sum
-                                        ?? result?.total
-                                        ?? result?.result
-                                        ?? null;
-
-                                    if (
-                                        apiValue !== null
-                                        &&
-                                        !Number.isNaN(
-                                            parseInt(
-                                                apiValue
-                                            )
-                                        )
-                                    ) {
-                                        roll =
-                                            parseInt(
-                                                apiValue
-                                            );
-                                    }
-                                }
-
-                            } catch (error) {
-                                console.warn(
-                                    'API de dados indisponível. Usando rolagem local.',
-                                    error
-                                );
-                            }
-                            }
-
-                            this.lastInitiativeRoll =
-                                roll;
-
-                            this.combatInitiative =
-                                roll
-                                +
-                                this.initiativeModifier
-                                -
-                                this.exhaustionRollPenalty;
-
-                            if (sbToken) await sbStage.finish(sbToken, {
-                                label:'Iniciativa', expression:'1d20',
-                                rolls:combined?.rolls ?? [roll], natural:roll, total:this.combatInitiative,
-                                advantageMode:choice, selectedIndex:combined?.selectedIndex ?? null,
-                                modifier:this.initiativeModifier - this.exhaustionRollPenalty,
-                            });
-
-                            const success =
-                                await this.persist(
-                                    false
-                                );
-
-                            if (success) {
-                                this.emitInitiativeChange(
-                                    'roll'
-                                );
-                            }
-
-                            this.rollingInitiative =
-                                false;
+                            return this.rollCombatCallInitiative(mode);
                         },
 
-                        async saveManualInitiative() {
-                            if (
-                                this.combatInitiative === ''
-                            ) {
-                                this.combatInitiative =
-                                    null;
-                            }
-
-                            if (
-                                this.combatInitiative !== null
-                            ) {
-                                const parsed =
-                                    parseInt(
-                                        this.combatInitiative
-                                    );
-
-                                this.combatInitiative =
-                                    Number.isNaN(parsed)
-                                        ? null
-                                        : parsed;
-                            }
-
-                            const success =
-                                await this.persist(
-                                    false
-                                );
-
-                            if (success) {
-                                this.emitInitiativeChange(
-                                    'manual'
-                                );
-                            }
-                        },
-
-                        async clearCombatInitiative() {
-                            this.combatInitiative =
-                                null;
-
-                            this.lastInitiativeRoll =
-                                null;
-
-                            const success =
-                                await this.persist(
-                                    false
-                                );
-
-                            if (success) {
-                                this.emitInitiativeChange(
-                                    'clear'
-                                );
-                            }
-                        },
 
                         resetMovementDefault() {
                             this.movementBase = 30;
@@ -2649,6 +2677,7 @@
         )
     "
 
+    x-on:spellbound:initiative-dice-state.window="receiveCombatCallDiceState($event.detail)"
     class="hero-quick-stats hero-quick-stats-v2 w-full"
 >
     {{-- ============================================================
@@ -2679,9 +2708,7 @@
         <button
             type="button"
 
-            @click="
-                initiativeOpen = true
-            "
+            @click="openInitiativeEditor()"
 
             class="
                 hero-quick-stat-item hero-quick-stat-item--initiative
@@ -3159,113 +3186,16 @@
                             Defina sua iniciativa
                         </h4>
 
-                        <p
-                            class="
-                                mx-auto
-                                mt-2
-                                max-w-[330px]
-                                text-[10px]
-                                leading-relaxed
-                                text-[#755847]
-                            "
-                        >
-                            Role o d20 pelo Spellbound ou informe diretamente
-                            sua iniciativa final.
-                        </p>
+
                     </div>
 
 
-                    {{-- ====================================================
-                         D20 CANÔNICO
-                    ===================================================== --}}
-
-                    <button
-                        type="button"
-                        @click="window.SpellboundD20Gestures.left($event, mode => rollCombatCallInitiative(mode))"
-                        @dblclick.prevent="window.SpellboundD20Gestures.double($event, mode => rollCombatCallInitiative(mode))"
-                        @contextmenu.prevent="window.SpellboundD20Gestures.right($event, mode => rollCombatCallInitiative(mode))"
-                        :disabled="
-                            combatCallBusy
-                            ||
-                            combatCallRolling
-                        "
-                        class="
-                            group
-                            mx-auto
-                            mt-4
-                            block
-                            disabled:cursor-wait
-                        "
-                    >
-                        <span
-                            class="
-                                inline-flex
-                                transition
-                                duration-150
-                                group-hover:-translate-y-0.5
-                            "
-                        >
-                            <x-dice.polyhedral
-                                :sides="20"
-                                :size="88"
-                            >
-                                <span
-                                    class="tabular-nums"
-                                    x-text="
-                                        combatCallRolling
-                                            ? combatCallRollingPreview
-                                            : (
-                                                combatCallDie
-                                                ?? 20
-                                            )
-                                    "
-                                ></span>
-                            </x-dice.polyhedral>
-                        </span>
-
-                        <span
-                            class="
-                                mt-1.5
-                                block
-                                text-[8px]
-                                font-black
-                                uppercase
-                                tracking-[0.13em]
-                                text-[#93623d]
-                            "
-                        >
-                            <span
-                                x-show="
-                                    !combatCallRolling
-                                    &&
-                                    combatCallDie === null
-                                "
-                            >
-                                Rolar d20
-                            </span>
-
-                            <span
-                                x-show="
-                                    !combatCallRolling
-                                    &&
-                                    combatCallDie !== null
-                                "
-                                x-cloak
-                            >
-                                Rolar novamente
-                            </span>
-
-                            <span
-                                x-show="
-                                    combatCallRolling
-                                "
-                                x-cloak
-                            >
-                                Rolando...
-                            </span>
-                        </span>
-                    </button>
-
+                    {{-- O ponto de partida é apenas uma âncora de layout.
+                         O D20 verdadeiro é renderizado e controlado pela bandeja. --}}
+                    <div class="sb-call-dice-area" aria-label="D20 de iniciativa">
+                        <span class="sb-call-dice-kicker" x-text="combatCallRolling ? 'ROLANDO...' : (combatCallRolls.length ? 'D20 LIVRE' : 'ARRASTE O D20')"></span>
+                        <div class="sb-call-dice-surface" x-bind:data-sb-initiative-slot="String(combatCall?.request_id ?? '')" aria-hidden="true"></div>
+                    </div>
 
                     {{-- ====================================================
                          BÔNUS x INICIATIVA FINAL
@@ -3282,7 +3212,8 @@
                     >
                         {{-- Bônus efetivo --}}
                         <div
-                            class="
+                            class="sb-call-total-box
+
                                 rounded-xl
                                 border
                                 border-[#cdbb9f]/80
@@ -3308,6 +3239,7 @@
                                 class="
                                     mt-1
                                     block
+                                    text-center
                                     font-serif
                                     text-[24px]
                                     font-black
@@ -3371,7 +3303,8 @@
 
                         {{-- Final editável --}}
                         <label
-                            class="
+                            class="sb-call-total-box sb-call-final-box
+
                                 rounded-xl
                                 border
                                 border-[#93623d]/35
@@ -3398,6 +3331,7 @@
                                 Iniciativa final
                             </span>
 
+                            <div class="sb-call-result-row">
                             <input
                                 type="number"
                                 min="-100"
@@ -3422,6 +3356,7 @@
                                     mt-0.5
                                     block
                                     w-full
+                                    text-center
                                     border-0
                                     bg-transparent
                                     p-0
@@ -3438,17 +3373,19 @@
                                 "
                             >
 
-                            <span
-                                class="
-                                    mt-1.5
-                                    block
-                                    text-[8px]
-                                    leading-snug
-                                    text-[#80604b]
-                                "
-                            >
-                                Informe o total, não o valor do dado.
-                            </span>
+                            <div class="sb-call-roll-history" x-show="combatCallRolls.length > 0" x-cloak aria-label="Resultados do D20">
+                                <template x-for="(face, index) in combatCallRolls" :key="index">
+                                    <button type="button" class="sb-call-roll-chip"
+                                        :class="{'is-picked': index === combatCallSelectedRollIndex}"
+                                        :aria-pressed="String(index === combatCallSelectedRollIndex)"
+                                        @click="selectCombatCallRoll(index)"
+                                        :title="'Usar resultado ' + face"
+                                        :aria-label="'Usar rolagem ' + (index + 1) + ': ' + face">
+                                        <span x-text="face"></span>
+                                    </button>
+                                </template>
+                            </div>
+                            </div>
                         </label>
                     </div>
 
@@ -3460,8 +3397,6 @@
                     <div
                         x-show="
                             combatCallDie !== null
-                            &&
-                            !combatCallRolling
                         "
                         x-cloak
                         class="
@@ -3626,7 +3561,7 @@
             x-transition:leave-end="character-theme-modal-layer-leave-end"
             data-theme="{{ $characterTheme }}"
             class="character-sheet-theme character-theme-modal-layer hero-quick-stats-modal-layer fixed inset-0 z-[160] flex items-center justify-center p-4">
-            <div class="character-theme-modal-backdrop absolute inset-0" @click="initiativeOpen = false"></div>
+            <div class="character-theme-modal-backdrop absolute inset-0" @click="initiativeConfirmationOpen ? (initiativeConfirmationOpen = false) : closeInitiativeEditor()"></div>
             <div @click.stop
                 x-transition:enter="character-theme-modal-panel-enter"
                 x-transition:enter-start="character-theme-modal-panel-enter-start"
@@ -3642,7 +3577,7 @@
                     </div>
                     <div class="flex items-center gap-2">
                         <strong class="hero-quick-editor-heading font-serif text-xl tabular-nums" x-text="initiativeModifierLabel"></strong>
-                        <button type="button" class="hero-quick-stats-close flex h-8 w-8 items-center justify-center rounded-lg" @click="initiativeOpen = false" aria-label="Fechar">×</button>
+                        <button type="button" class="hero-quick-stats-close flex h-8 w-8 items-center justify-center rounded-lg" @click="closeInitiativeEditor()" aria-label="Fechar">×</button>
                     </div>
                 </header>
     
@@ -3678,38 +3613,62 @@
                         </label>
                     </section>
     
-                    <section class="hero-quick-editor-section">
-                        <div class="flex items-center justify-between gap-3">
-                            <div>
-                                <p class="hero-quick-editor-heading text-[11px] font-bold">Iniciativa do combate</p>
-                                <p class="hero-quick-editor-muted text-[9px]">Role ou informe o total.</p>
+                    <section class="hero-quick-editor-section hero-initiative-result-section">
+                        <div class="hero-initiative-result-row">
+                            <div class="hero-initiative-result-info">
+                                <span class="hero-quick-editor-heading text-[12px] font-bold">Iniciativa do combate</span>
+                                <span class="hero-initiative-result-context" x-text="initiativeCombatActive ? 'Resultado registrado neste encontro' : 'Nenhum encontro ativo'"></span>
                             </div>
-                            <input type="number" x-model.number="combatInitiative" placeholder="—" aria-label="Total da iniciativa de combate"
-                                class="hero-quick-editor-input h-10 w-24 rounded-lg px-2 text-center font-serif text-lg font-black tabular-nums">
+                            <div class="hero-initiative-result-controls">
+                                <input type="number" x-model.number="combatInitiative" placeholder="—"
+                                    :disabled="!initiativeCombatActive" aria-label="Resultado de iniciativa registrado no encontro"
+                                    class="hero-quick-editor-input hero-initiative-result-input font-serif font-black tabular-nums">
+                                <button type="button" class="hero-initiative-reset" title="O resultado de combate deve ser corrigido pelo valor, nao apagado" aria-label="Limpar resultado da iniciativa"
+                                    :disabled="true"
+                                    @click="combatInitiative = null">
+                                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M4 7h16M9 7V4h6v3M8 10v9M12 10v9M16 10v9M6 7l1 14h10l1-14"/>
+                                    </svg>
+                                </button>
+                            </div>
                         </div>
-                        <div class="mt-2.5 grid grid-cols-2 gap-2">
-                            <button type="button" class="hero-quick-editor-primary rounded-lg px-2 py-2.5 text-[10px] font-bold transition disabled:opacity-50"
-                                @click="window.SpellboundD20Gestures.left($event, mode => rollInitiative(mode))"
-                                @dblclick.prevent="window.SpellboundD20Gestures.double($event, mode => rollInitiative(mode))"
-                                @contextmenu.prevent="window.SpellboundD20Gestures.right($event, mode => rollInitiative(mode))"
-                                :disabled="rollingInitiative || saving"
-                                x-text="rollingInitiative ? 'Rolando...' : 'Rolar iniciativa'"></button>
-                            <button type="button" class="hero-quick-editor-button rounded-lg px-2 py-2.5 text-[10px] font-bold transition disabled:opacity-50"
-                                @click="saveManualInitiative()" :disabled="saving">Usar valor</button>
-                        </div>
-                        <p x-show="lastInitiativeRoll !== null" x-cloak
-                            class="hero-quick-editor-muted mt-2 text-center text-[10px]"
-                            x-text="'d20 (' + lastInitiativeRoll + ') ' + (initiativeModifier >= 0 ? '+' : '') + initiativeModifier + ' = ' + combatInitiative"></p>
-                        <button type="button" x-show="combatInitiative !== null" x-cloak
-                            class="hero-quick-editor-muted mt-2 block w-full py-1 text-center text-[9px] underline underline-offset-2"
-                            @click="clearCombatInitiative()">Limpar resultado</button>
+                        <p class="hero-initiative-result-footnote" x-show="initiativeCorrectionError" x-cloak
+                            style="color:var(--theme-state-damage,#bd4444)" x-text="initiativeCorrectionError"></p>
+                        <p class="hero-initiative-result-footnote" x-show="!initiativeCombatActive" x-cloak>
+                            A iniciativa é rolada quando o personagem entra em um combate.
+                        </p>
                     </section>
                 </div>
     
                 <footer class="hero-quick-stats-modal-footer hero-quick-editor-footer flex justify-end gap-2">
-                    <button type="button" class="hero-quick-editor-button rounded-lg px-3 py-2 text-[10px] font-black uppercase" @click="initiativeOpen = false">Cancelar</button>
-                    <button type="button" class="hero-quick-editor-primary rounded-lg px-4 py-2 text-[10px] font-black uppercase disabled:opacity-50" :disabled="saving" @click="persist()">Salvar</button>
+                    <button type="button" class="hero-quick-editor-button rounded-lg px-3 py-2 text-[10px] font-black uppercase" @click="closeInitiativeEditor()">Cancelar</button>
+                    <button type="button" class="hero-quick-editor-primary rounded-lg px-4 py-2 text-[10px] font-black uppercase disabled:opacity-50"
+                        :disabled="saving || initiativeConfirmationOpen" @click="saveInitiativeEditor()">Salvar</button>
                 </footer>
+            </div>
+            {{-- Pop-up independente: não altera o tamanho do editor de iniciativa. --}}
+            <div x-show="initiativeConfirmationOpen" x-cloak
+                class="hero-initiative-confirm-layer absolute inset-0 z-30 flex items-center justify-center p-5"
+                @keydown.escape.window="initiativeConfirmationOpen = false">
+                <div class="hero-initiative-confirm-shade absolute inset-0" @click="initiativeConfirmationOpen = false"></div>
+                <div class="hero-initiative-confirm-popup relative z-10 w-full" @click.stop
+                    role="alertdialog" aria-modal="true" aria-labelledby="hero-initiative-confirm-title"
+                    aria-describedby="hero-initiative-confirm-description">
+                    <div class="hero-initiative-confirm-title-row">
+                        <span class="hero-initiative-confirm-symbol" aria-hidden="true">!</span>
+                        <h4 id="hero-initiative-confirm-title">Alterar iniciativa?</h4>
+                    </div>
+                    <p id="hero-initiative-confirm-description">Você está alterando a sua iniciativa. Tem certeza? <strong>Confirme com o seu mestre.</strong></p>
+                    <div class="hero-initiative-confirm-values">
+                        <span x-text="initiativeBeforeEdit ?? '—'"></span>
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+                        <span x-text="normalizedInitiativeValue(combatInitiative) ?? '—'"></span>
+                    </div>
+                    <div class="hero-initiative-confirm-actions">
+                        <button type="button" class="hero-quick-editor-button" @click="initiativeConfirmationOpen = false">Voltar</button>
+                        <button type="button" class="hero-quick-editor-primary" :disabled="saving" @click="saveInitiativeEditor(true)">Confirmar</button>
+                    </div>
+                </div>
             </div>
         </div>
     </template>

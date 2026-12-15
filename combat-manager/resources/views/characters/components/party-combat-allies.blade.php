@@ -1,7 +1,6 @@
 {{--
-    V66.0.40.1 — NPCs aliados integrados ao módulo de Aliados da gaveta Party.
-    Lê o campaignId do Alpine pai e só consulta com a gaveta aberta.
-    Depende do endpoint characters.party.combat-allies (V66.0.40).
+    NPCs aliados integrados ao módulo de Aliados da gaveta Party.
+    A visibilidade não depende mais de loading: o polling não recolhe o painel.
 --}}
 @once
     @push('styles')
@@ -151,7 +150,8 @@
     data-url="{{ route('characters.party.combat-allies', $character) }}"
     x-effect="syncCampaign(drawer === 'party' && loaded ? campaignId : null)"
     x-cloak
-    x-show="selectedCampaignId && (allies.length > 0 || (combatId && !loading))"
+    {{-- A condição não pode depender de !loading: refresh periódico recolhia o painel. --}}
+    x-show="selectedCampaignId && (allies.length > 0 || combatId)"
     aria-label="NPCs aliados no combate"
 >
     <div class="sb-party-npc-allies__heading">
@@ -185,7 +185,7 @@
             </article>
         </template>
     </div>
-    <p class="sb-party-npc-allies__empty" x-show="combatId && !loading && allies.length === 0">Nenhum NPC aliado neste encontro.</p>
+    <p class="sb-party-npc-allies__empty" x-show="combatId && allies.length === 0">Nenhum NPC aliado neste encontro.</p>
 </section>
 
 @once

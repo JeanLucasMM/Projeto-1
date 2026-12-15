@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Arr;
 
 class CharacterCombat extends Model
 {
@@ -11,135 +12,71 @@ class CharacterCombat extends Model
 
     protected $fillable = [
         'character_id',
-
-        /*
-        | Progressão
-        */
+        /* Progressão */
         'experience_points',
-
-        /*
-        | Vida
-        */
-        'current_hp',
-        'max_hp',
-        'temporary_hp',
-        'temporary_max_hp',
-
-        /*
-        | Dados de Vida
-        */
+        /* Vida */
+        'current_hp', 'max_hp', 'temporary_hp', 'temporary_max_hp',
+        /* Dados de Vida */
         'hit_dice',
-
-        /*
-        | Defesa
-        */
+        /* Defesa */
         'armor_class',
-
-        /*
-        | Movimento
-        */
+        /* Movimento */
         'speed',
-
-        /*
-        | Iniciativa
-        */
+        /* Iniciativa */
         'initiative_bonus',
-
-        /*
-        | Death Saves
-        */
-        'death_save_successes',
-        'death_save_failures',
-
-        /*
-        | Concentração
-        */
-        'concentration_active',
-        'concentration_spell_id',
-
-        /*
-        | Exaustão
-        */
+        /* Death Saves */
+        'death_save_successes', 'death_save_failures',
+        /* Concentração */
+        'concentration_active', 'concentration_spell_id',
+        /* Exaustão */
         'exhaustion_level',
-
-        /*
-        | Estados
-        */
-        'conditions',
-        'damage_resistances',
-        'damage_immunities',
-        'damage_vulnerabilities',
-
-        /*
-        | Overrides
-        */
+        /* Estados */
+        'conditions', 'damage_resistances', 'damage_immunities', 'damage_vulnerabilities',
+        /* Overrides */
         'overrides',
     ];
 
     protected $casts = [
-        /*
-        | Progressão
-        */
         'experience_points' => 'integer',
-
-        /*
-        | Vida
-        */
         'current_hp' => 'integer',
         'max_hp' => 'integer',
         'temporary_hp' => 'integer',
         'temporary_max_hp' => 'integer',
-
-        /*
-        | Dados de Vida
-        */
         'hit_dice' => 'array',
-
-        /*
-        | Defesa
-        */
         'armor_class' => 'integer',
-
-        /*
-        | Movimento
-        */
         'speed' => 'integer',
-
-        /*
-        | Iniciativa
-        */
         'initiative_bonus' => 'integer',
-
-        /*
-        | Death Saves
-        */
         'death_save_successes' => 'integer',
         'death_save_failures' => 'integer',
-
-        /*
-        | Concentração
-        */
         'concentration_active' => 'boolean',
         'concentration_spell_id' => 'integer',
-
-        /*
-        | Exaustão
-        */
         'exhaustion_level' => 'integer',
-
-        /*
-        | Estados
-        */
         'conditions' => 'array',
         'damage_resistances' => 'array',
-        'damage_immunities' => 'array',
         'damage_vulnerabilities' => 'array',
-
-        /*
-        | Overrides
-        */
+        'damage_immunities' => 'array',
         'overrides' => 'array',
     ];
+
+    /**
+     * A iniciativa temporária do Quick Stats pode estar limpa (null), mas
+     * o CombatController legado sincroniza a presença dessa chave como zero.
+     * Retorná-la ausente evita sobrescrever o resultado de combat_players,
+     * particularmente após o mestre encerrar um encontro. Não altera o JSON
+     * de origem nem outras configurações do personagem.
+     */
+    public function getOverridesAttribute(mixed $value): array
+    {
+        $overrides = is_array($value) ? $value : json_decode((string) ($value ?? '[]'), true);
+        if (!is_array($overrides)) {
+            return [];
+        }
+        if (Arr::has($overrides, 'quick_stats.initiative.combat_value')
+            && data_get($overrides, 'quick_stats.initiative.combat_value') === null) {
+            Arr::forget($overrides, 'quick_stats.initiative.combat_value');
+        }
+        return $overrides;
+    }
 
     protected static function booted(): void
     {
@@ -155,10 +92,7 @@ class CharacterCombat extends Model
 
     public function concentrationSpell(): BelongsTo
     {
-        return $this->belongsTo(
-            Spell::class,
-            'concentration_spell_id'
-        );
+        return $this->belongsTo(Spell::class, 'concentration_spell_id');
     }
 
     public function isConcentrating(): bool
@@ -166,29 +100,13 @@ class CharacterCombat extends Model
         return (bool) $this->concentration_active;
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | Dados de Vida
-    |--------------------------------------------------------------------------
-    */
-
     public function getTotalHitDiceAttribute(): int
     {
-        return collect(
-            $this->hit_dice ?? []
-        )->sum(
-            fn (array $hitDie) =>
-                (int) ($hitDie['maximum'] ?? 0)
-        );
+        return collect($this->hit_dice ?? [])->sum(fn (array $hitDie) => (int) ($hitDie['maximum'] ?? 0));
     }
 
     public function getAvailableHitDiceAttribute(): int
     {
-        return collect(
-            $this->hit_dice ?? []
-        )->sum(
-            fn (array $hitDie) =>
-                (int) ($hitDie['current'] ?? 0)
-        );
+        return collect($this->hit_dice ?? [])->sum(fn (array $hitDie) => (int) ($hitDie['current'] ?? 0));
     }
 }

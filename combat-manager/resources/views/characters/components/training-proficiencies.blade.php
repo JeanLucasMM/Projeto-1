@@ -2284,6 +2284,49 @@
                     var(--theme-card-hover) !important;
             }
 
+            /* V66.2.339 — gavetas de configuração de proficiências. */
+            .training-v3-editor-title.training-v339-drawer-toggle {
+                width: 100%;
+                cursor: pointer;
+                text-align: left;
+                border: 0;
+                border-bottom: 1px solid transparent;
+                border-radius: 0;
+                min-height: 34px;
+                gap: 10px;
+                transition: background .15s ease;
+            }
+            .training-v339-drawer-toggle.is-open {
+                border-bottom-color: var(--theme-divider, rgba(160,119,77,.28));
+            }
+            .character-sheet-theme[data-theme] .training-v339-drawer-toggle:not(.is-open) {
+                border-bottom-color: transparent !important;
+            }
+            .character-sheet-theme[data-theme] .training-v339-drawer-toggle:hover {
+                background: var(--theme-card-hover, var(--theme-band-background)) !important;
+            }
+            .training-v339-drawer-toggle:focus-visible {
+                outline: 2px solid var(--theme-accent, #8c6239);
+                outline-offset: -3px;
+            }
+            .training-v339-drawer-meta {
+                display: inline-flex;
+                align-items: center;
+                gap: 9px;
+                flex: none;
+                font-variant-numeric: tabular-nums;
+            }
+            .training-v339-drawer-meta svg {
+                width: 14px;
+                height: 14px;
+                opacity: .7;
+                transition: transform .18s ease;
+            }
+            .training-v339-drawer-toggle.is-open svg { transform: rotate(180deg); }
+            @media (prefers-reduced-motion: reduce) {
+                .training-v339-drawer-meta svg { transition: none; }
+            }
+
         </style>
     @endpush
 @endonce
@@ -2307,16 +2350,13 @@
         diceRollUrl:
             @js(url('/api/roll')),
 
-        vehiclesOpen:
-            @js(
-                $trainingPayload
-                    ->contains(
-                        fn ($entry) =>
-                            $entry['type']
-                            === 'vehicle_proficiency'
-                    )
-            ),
-
+        editorDrawers: {
+            armor: false,
+            weapons: false,
+            tools: false,
+            languages: false,
+            vehicles: false,
+        },
         editorOpen: false,
 
         openEditor() {
@@ -2328,6 +2368,7 @@
         },
 
         savingKey: null,
+        weaponGroupBusy: false,
 
         customWeapon: '',
         customTool: '',
@@ -2351,7 +2392,6 @@
         weaponOptions: [
             'Armas Simples',
             'Armas Marciais',
-            'Todas as Armas',
         ],
 
         languageOptions: [
@@ -2589,20 +2629,18 @@
         },
 
         has(type, name) {
-            return this.findEntry(
-                type,
-                name
-            ) !== null;
+            if (this.findEntry(type, name) !== null) return true;
+            return type === 'weapon_training'
+                && this.weaponOptions.includes(name)
+                && this.findEntry(type, 'Todas as Armas') !== null;
         },
 
         count(type) {
-            return this.entries
-                .filter(
-                    entry =>
-                        entry.type
-                            === type
-                )
-                .length;
+            if (type === 'weapon_training') {
+                return this.weaponOptions.filter(name => this.has(type, name)).length
+                    + this.customWeapons.length;
+            }
+            return this.entries.filter(entry => entry.type === type).length;
         },
 
         isPreset(type, name) {
@@ -2610,6 +2648,7 @@
                 type
                 === 'weapon_training'
             ) {
+                if (this.normalizeName(name) === this.normalizeName('Todas as Armas')) return true;
                 return this.weaponOptions
                     .some(
                         option =>
@@ -2974,67 +3013,27 @@
         },
 
         async toggleWeapon(option) {
-            const allWeapons =
-                'Todas as Armas';
-
-            if (
-                option === allWeapons
-            ) {
-                const existingAll =
-                    this.findEntry(
-                        'weapon_training',
-                        allWeapons
-                    );
-
-                if (existingAll) {
-                    await this.deleteEntry(
-                        existingAll
-                    );
-
+            if (this.savingKey || this.weaponGroupBusy || !this.weaponOptions.includes(option)) return;
+            this.weaponGroupBusy = true;
+            try {
+                const legacy = this.findEntry('weapon_training', 'Todas as Armas');
+                if (!legacy) {
+                    await this.toggle('weapon_training', option);
                     return;
                 }
-
-                for (const group of [
-                    'Armas Simples',
-                    'Armas Marciais',
-                ]) {
-                    const existing =
-                        this.findEntry(
-                            'weapon_training',
-                            group
-                        );
-
-                    if (existing) {
-                        await this.deleteEntry(
-                            existing
-                        );
-                    }
+                // Preserva o outro grupo ao desmarcar um grupo herdado.
+                const other = this.weaponOptions.find(name => name !== option);
+                if (!this.findEntry('weapon_training', other)) {
+                    await this.createEntry('weapon_training', other);
+                    if (!this.findEntry('weapon_training', other)) return;
                 }
-
-                await this.createEntry(
-                    'weapon_training',
-                    allWeapons
-                );
-
-                return;
+                await this.deleteEntry(legacy);
+                if (this.findEntry('weapon_training', 'Todas as Armas')) return;
+                const selected = this.findEntry('weapon_training', option);
+                if (selected) await this.deleteEntry(selected);
+            } finally {
+                this.weaponGroupBusy = false;
             }
-
-            const existingAll =
-                this.findEntry(
-                    'weapon_training',
-                    allWeapons
-                );
-
-            if (existingAll) {
-                await this.deleteEntry(
-                    existingAll
-                );
-            }
-
-            await this.toggle(
-                'weapon_training',
-                option
-            );
         },
 
         async addCustom(
@@ -3049,6 +3048,9 @@
                 ).trim();
 
             if (!value) {
+                return;
+            }
+            if (type === 'weapon_training' && this.normalizeName(value) === this.normalizeName('Todas as Armas')) {
                 return;
             }
 
@@ -3799,39 +3801,8 @@
                 x-text="
                     count('weapon_training') === 0
                         ? '—'
-                        : (
-                            has(
-                                'weapon_training',
-                                'Todas as Armas'
-                            )
-                                ? [
-                                    'Todas as Armas',
-                                    ...customWeapons.map(
-                                        entry => entry.name
-                                    )
-                                ].join(', ')
-                                : [
-                                    ...(
-                                        has(
-                                            'weapon_training',
-                                            'Armas Simples'
-                                        )
-                                            ? ['Armas Simples']
-                                            : []
-                                    ),
-                                    ...(
-                                        has(
-                                            'weapon_training',
-                                            'Armas Marciais'
-                                        )
-                                            ? ['Armas Marciais']
-                                            : []
-                                    ),
-                                    ...customWeapons.map(
-                                        entry => entry.name
-                                    )
-                                ].join(', ')
-                        )
+                        : [...weaponOptions.filter(name => has('weapon_training', name)),
+                           ...customWeapons.map(entry => entry.name)].join(', ')
                 "
             ></div>
         </div>
@@ -4026,15 +3997,17 @@
                 <div class="training-v3-modal-body">
                     {{-- ARMADURAS --}}
                     <section class="training-v3-editor-section">
-                        <header class="training-v3-editor-title">
+                        <button type="button" class="training-v3-editor-title training-v339-drawer-toggle"
+                            x-on:click="editorDrawers.armor = !editorDrawers.armor"
+                            x-bind:aria-expanded="String(editorDrawers.armor)"
+                            x-bind:class="{ 'is-open': editorDrawers.armor }">
                             <span>Treinamento com Armadura</span>
-
-                            <span
-                                x-text="count('armor_training')"
-                            ></span>
-                        </header>
-
-                        <div class="training-v3-editor-content">
+                            <span class="training-v339-drawer-meta">
+                                <span x-text="count('armor_training')"></span>
+                                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+                            </span>
+                        </button>
+                        <div class="training-v3-editor-content" x-show="editorDrawers.armor" x-cloak x-transition.opacity.duration.150ms>
                             <div class="training-v2-options">
                                 <template
                                     x-for="option in armorOptions"
@@ -4071,15 +4044,17 @@
 
                     {{-- ARMAS --}}
                     <section class="training-v3-editor-section">
-                        <header class="training-v3-editor-title">
+                        <button type="button" class="training-v3-editor-title training-v339-drawer-toggle"
+                            x-on:click="editorDrawers.weapons = !editorDrawers.weapons"
+                            x-bind:aria-expanded="String(editorDrawers.weapons)"
+                            x-bind:class="{ 'is-open': editorDrawers.weapons }">
                             <span>Armas</span>
-
-                            <span
-                                x-text="count('weapon_training')"
-                            ></span>
-                        </header>
-
-                        <div class="training-v3-editor-content">
+                            <span class="training-v339-drawer-meta">
+                                <span x-text="count('weapon_training')"></span>
+                                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+                            </span>
+                        </button>
+                        <div class="training-v3-editor-content" x-show="editorDrawers.weapons" x-cloak x-transition.opacity.duration.150ms>
                             <div class="training-v2-options">
                                 <template
                                     x-for="option in weaponOptions"
@@ -4087,12 +4062,8 @@
                                 >
                                     <button
                                         type="button"
-                                        @click="
-                                            toggle(
-                                                'weapon_training',
-                                                option
-                                            )
-                                        "
+                                        x-on:click="toggleWeapon(option)"
+                                        x-bind:disabled="weaponGroupBusy || !!savingKey"
                                         class="training-v2-option"
                                         :class="{
                                             'active':
@@ -4166,15 +4137,17 @@
 
                     {{-- FERRAMENTAS --}}
                     <section class="training-v3-editor-section">
-                        <header class="training-v3-editor-title">
+                        <button type="button" class="training-v3-editor-title training-v339-drawer-toggle"
+                            x-on:click="editorDrawers.tools = !editorDrawers.tools"
+                            x-bind:aria-expanded="String(editorDrawers.tools)"
+                            x-bind:class="{ 'is-open': editorDrawers.tools }">
                             <span>Ferramentas & Kits</span>
-
-                            <span
-                                x-text="count('tool_proficiency')"
-                            ></span>
-                        </header>
-
-                        <div class="training-v3-editor-content">
+                            <span class="training-v339-drawer-meta">
+                                <span x-text="count('tool_proficiency')"></span>
+                                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+                            </span>
+                        </button>
+                        <div class="training-v3-editor-content" x-show="editorDrawers.tools" x-cloak x-transition.opacity.duration.150ms>
                             <div class="training-v2-options">
                                 <template
                                     x-for="option in toolOptions"
@@ -4288,8 +4261,6 @@
                         @contextmenu.prevent="window.SpellboundD20Gestures.right($event, mode => roll(entry, mode))"
                                             class="training-v2-roll"
                                         >
-                                            <span>🎲</span>
-
                                             <span
                                                 x-text="rollExpression(entry)"
                                             ></span>
@@ -4311,15 +4282,17 @@
 
                     {{-- IDIOMAS --}}
                     <section class="training-v3-editor-section">
-                        <header class="training-v3-editor-title">
+                        <button type="button" class="training-v3-editor-title training-v339-drawer-toggle"
+                            x-on:click="editorDrawers.languages = !editorDrawers.languages"
+                            x-bind:aria-expanded="String(editorDrawers.languages)"
+                            x-bind:class="{ 'is-open': editorDrawers.languages }">
                             <span>Idiomas</span>
-
-                            <span
-                                x-text="count('language')"
-                            ></span>
-                        </header>
-
-                        <div class="training-v3-editor-content">
+                            <span class="training-v339-drawer-meta">
+                                <span x-text="count('language')"></span>
+                                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+                            </span>
+                        </button>
+                        <div class="training-v3-editor-content" x-show="editorDrawers.languages" x-cloak x-transition.opacity.duration.150ms>
                             <div class="training-v2-options">
                                 <template
                                     x-for="option in languageOptions"
@@ -4406,29 +4379,17 @@
 
                     {{-- VEÍCULOS --}}
                     <section class="training-v3-editor-section">
-                        <header class="training-v3-editor-title">
+                        <button type="button" class="training-v3-editor-title training-v339-drawer-toggle"
+                            x-on:click="editorDrawers.vehicles = !editorDrawers.vehicles"
+                            x-bind:aria-expanded="String(editorDrawers.vehicles)"
+                            x-bind:class="{ 'is-open': editorDrawers.vehicles }">
                             <span>Veículos · Opcional</span>
-
-                            <button
-                                type="button"
-                                @click="vehiclesOpen = !vehiclesOpen"
-                                class="training-v2-add"
-                            >
-                                <span
-                                    x-text="
-                                        vehiclesOpen
-                                            ? 'Ocultar'
-                                            : 'Ativar'
-                                    "
-                                ></span>
-                            </button>
-                        </header>
-
-                        <div
-                            x-show="vehiclesOpen"
-                            x-cloak
-                            class="training-v3-editor-content"
-                        >
+                            <span class="training-v339-drawer-meta">
+                                <span x-text="count('vehicle_proficiency')"></span>
+                                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+                            </span>
+                        </button>
+                        <div class="training-v3-editor-content" x-show="editorDrawers.vehicles" x-cloak x-transition.opacity.duration.150ms>
                             <div class="training-v2-options">
                                 <template
                                     x-for="option in vehicleOptions"
@@ -4542,8 +4503,6 @@
                         @contextmenu.prevent="window.SpellboundD20Gestures.right($event, mode => roll(entry, mode))"
                                             class="training-v2-roll"
                                         >
-                                            <span>🎲</span>
-
                                             <span
                                                 x-text="rollExpression(entry)"
                                             ></span>
